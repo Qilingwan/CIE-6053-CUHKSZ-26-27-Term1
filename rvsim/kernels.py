@@ -1,13 +1,15 @@
 """Code generators for matrix multiply on the simulator, plus host-side helpers.
 
 All kernels compute C[M,N] (int32) = sum_k A[m,k] * B[k,n].
-Three implementations:
+Implementations:
   scalar : plain RV32IM triple loop (naive baseline).
   scalar_opt: RV32IM, contiguous layout + 4x unrolled K loop (optimized baseline). Elements stored as int8/16/32
            (sub-byte types are stored one per byte: a scalar core can't do better
            without unpacking).
   gemm   : GEMM_SET / GEMM_CAL / GEMM_WB on the 4x4 PE array (M, N padded to 4).
   gemm_blk: same instructions, BLOCKED tile layout -> burst loads (our extension).
+  gemm_vec: blocked 1x16 geometry (type flag 16); N padded to 16, M unpadded.
+  gemm_hybrid: dispatch M=1 INT2/INT4 to gemm_vec, otherwise gemm_blk.
   dot    : FlexBits DOT.{H,B,N,C}: A row-major and B column-major, packed along K
            into 32-bit words (K padded to 32/bits).
 """
@@ -125,11 +127,17 @@ Lk:
 
 
 # ---------------------------------------------------------------- GEMM
-def gemm_asm(M, N, K, bits, blocked=False):
-    """M, N must be multiples of 4. Tile loop runs on the CPU, inner product on the PE array."""
-    assert M % 4 == 0 and N % 4 == 0
-    t = BITS_TO_TYPE[bits] | (8 if blocked else 0)
-    tileA = (K if blocked else 1) * 4 * bits // 8
+def gemm_asm(M, N, K, bits, blocked=False, vector=False):
+    """CPU tile loop; padded dimensions must match the selected PE geometry."""
+    rows, cols = (1, 16) if vector else (4, 4)
+    assert M % rows == 0 and N % cols == 0
+    if vector and not blocked:
+        raise ValueError('1x16 GEMM requires blocked layout')
+    t = BITS_TO_TYPE[bits] | (8 if blocked else 0) | (16 if vector else 0)
+    tileA = ((K if blocked else 1) * rows * bits + 7) // 8
+    tileB = ((K if blocked else 1) * cols * bits + 7) // 8
+    extra_stride = f'li s6, {tileB}' if vector else ''
+    b_stride = 's6' if vector else 's5'
     return f"""
     li s0, {A_ADDR}
     li s1, {B_ADDR}
@@ -140,6 +148,7 @@ def gemm_asm(M, N, K, bits, blocked=False):
     li s3, {M}
     li s4, {N}
     li s5, {tileA}          # byte step between tiles
+    {extra_stride}
     li t0, 0                # i0
     mv a1, s0               # A tile base
 Li: li t1, 0                # j0
@@ -149,12 +158,12 @@ Li: li t1, 0                # j0
     add a3, s2, a3          # C + i0*N*4
 Lj: gemm.cal a1, a2
     gemm.wb a3
-    add a2, a2, s5
-    addi a3, a3, 16
-    addi t1, t1, 4
+    add a2, a2, {b_stride}
+    addi a3, a3, {cols * 4}
+    addi t1, t1, {cols}
     blt t1, s4, Lj
     add a1, a1, s5
-    addi t0, t0, 4
+    addi t0, t0, {rows}
     blt t0, s3, Li
     ecall
 """
@@ -203,10 +212,22 @@ Lk: lw t4, 0(a1)
 
 
 # ---------------------------------------------------------------- runner
+def resolve_mode(mode, rows, bits):
+    """Validated batch-1 low-bit policy; first/last INT8 layers keep 4x4."""
+    if mode == 'gemm_hybrid':
+        return 'gemm_vec' if rows == 1 and bits in (2, 4) else 'gemm_blk'
+    return mode
+
+
 def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None):
     """A: (M,K) int, B: (K,N) int. Returns (C as np.int32 (M,N), Stats)."""
     A = np.asarray(A, np.int64); B = np.asarray(B, np.int64)
+    if A.ndim != 2 or B.ndim != 2 or not all(A.shape) or not all(B.shape) or A.shape[1] != B.shape[0]:
+        raise ValueError('Expected compatible nonempty matrices')
+    if bits not in BITS_TO_TYPE:
+        raise ValueError('Unsupported element width')
     M, K = A.shape; N = B.shape[1]
+    mode = resolve_mode(mode, M, bits)
     mem = Memory(1 << 23)
     if mode == 'scalar':
         eb = max(1, bits // 8)
@@ -228,6 +249,17 @@ def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None):
         mem.write(A_ADDR, pack(Ap.T, bits))
         mem.write(B_ADDR, pack(Bp, bits))
         src, Mo, No = gemm_asm(Mp, Np, K, bits), Mp, Np
+    elif mode == 'gemm_vec':
+        Mp, Np = M, pad_to(N, 16)
+        Bp = np.zeros((K, Np), np.int64); Bp[:, :N] = B
+        # Each row is separately byte-aligned, including odd INT2/INT4 K.
+        a_raw = b''.join(pack(row, bits) for row in A)
+        b_raw = pack(Bp.reshape(K, Np // 16, 16).transpose(1, 0, 2), bits)
+        if max(Mp, Np, K) > 65535 or A_ADDR + len(a_raw) > B_ADDR or B_ADDR + len(b_raw) > C_ADDR or C_ADDR + Mp*Np*4 > len(mem.b):
+            raise ValueError('1x16 matrices exceed instruction or memory capacity')
+        mem.write(A_ADDR, a_raw)
+        mem.write(B_ADDR, b_raw)
+        src, Mo, No = gemm_asm(Mp, Np, K, bits, blocked=True, vector=True), Mp, Np
     elif mode == 'gemm_blk':
         Mp, Np = pad_to(M, 4), pad_to(N, 4)
         Ap = np.zeros((Mp, K), np.int64); Ap[:M] = A

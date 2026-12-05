@@ -1,0 +1,312 @@
+{
+  "scope": "Real report generator in temporary copies; no training, inference, or design sweep executed.",
+  "project_files_unchanged": true,
+  "all_passed": true,
+  "failed_cases": [],
+  "script_sha256": "e2d62823928366a98016c1853a87c218cd2958a771a7d1dd42d70faf14e5ab6b",
+  "reviewed_source_sha256": {
+    "analyze.py": "71df06c2d5c0bb73a9914bf0c2532939f56b7a3d019fea5e82a2d4ee7a1b3b4c",
+    "design_sweep.py": "0bcc94a042b581c717d6673ed6fb441162fab01d997bdc32904a956fa6ef9dfb",
+    "run_sim.py": "b71536b0cb593325e60c6e58c23d0f18186c3fb5f88603078ae286c3be50c62f",
+    "result_checks.py": "e86885abe4f3090b3e755f07cbb07f72adcddf82df43d07927e444bdaa6f93d6"
+  },
+  "cases": [
+    {
+      "case": "baseline",
+      "injection": {},
+      "exit_code": 0,
+      "accepted": true,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/summary.md",
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": false,
+      "error_tail": []
+    },
+    {
+      "case": "changed_checkpoint",
+      "injection": {
+        "before_sha256": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
+        "after_sha256": "05f74a233a1f2d5b16be9178189490a951e18a796a63d64de4f94b8b08944705"
+      },
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_ikc369eo\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: int4 validation checkpoint changed; rerun tests/validate_hybrid.py"
+      ]
+    },
+    {
+      "case": "changed_dataset",
+      "injection": {
+        "before_sha256": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+        "after_sha256": "5bdd9a7b3efb26776d727495f31acbaaa86a9a13597e15f232d3b24a9c39ea52"
+      },
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_hzr3pgrn\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Validation dataset changed; rerun tests/validate_hybrid.py"
+      ]
+    },
+    {
+      "case": "changed_validation_script",
+      "injection": {
+        "before_sha256": "f43ccdbb830f150ffbfea200237aaeceea9c88efc1a6352265aab0047cfd8595",
+        "after_sha256": "eca46329fd76b1c9c01a89f280baafaf6817f04134edbcb352bb8374fb305eed"
+      },
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_x9ub4bjc\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Validation script changed; rerun tests/validate_hybrid.py"
+      ]
+    },
+    {
+      "case": "invalid_sim_signature",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_44ryw14r\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: int4/gemm_hybrid cache identity mismatch; rerun run_sim.py"
+      ]
+    },
+    {
+      "case": "inconsistent_sweep",
+      "injection": {
+        "sim_cycles": 58029,
+        "sweep_cycles": 68029
+      },
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_wxtgdytq\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: int4/gemm_hybrid: sweep bus4 and simulator cycles disagree"
+      ],
+      "inconsistent_sweep_appears_in_report": false,
+      "original_sim_cycles_appear_in_report": false
+    },
+    {
+      "case": "stale_validation_source",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_8ni1_fzx\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Full-set validation sources changed; rerun tests/validate_hybrid.py"
+      ]
+    },
+    {
+      "case": "missing_sweep_metadata",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_gcrbqzj1\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Sweep provenance missing or stale; rerun design_sweep.py"
+      ]
+    },
+    {
+      "case": "changed_sweep_script",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_mejk88ll\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Sweep provenance missing or stale; rerun design_sweep.py"
+      ]
+    },
+    {
+      "case": "partial_validation",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_ak20hutf\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: int4 validation is not a complete successful MNIST test-set run"
+      ]
+    },
+    {
+      "case": "missing_validation",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "    return io.open(self, mode, buffering, encoding, errors, newline)",
+        "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\10924\\\\AppData\\\\Local\\\\Temp\\\\final_project_review_f580_m2j\\\\results\\\\hybrid_validation.json'"
+      ]
+    },
+    {
+      "case": "missing_int16_accuracy",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_32dwtar_\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Accuracy provenance missing or stale; rerun measure_accuracy.py"
+      ]
+    },
+    {
+      "case": "missing_sim_mode",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_6kyz3qvz\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Incomplete simulator results; rerun run_sim.py"
+      ]
+    },
+    {
+      "case": "changed_int8_checkpoint",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_wk_2_val\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Accuracy provenance missing or stale; rerun measure_accuracy.py"
+      ]
+    },
+    {
+      "case": "render_failure",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"<string>\", line 12, in guarded_savefig",
+        "    raise RuntimeError('INJECTED_RENDER_FAILURE')",
+        "RuntimeError: INJECTED_RENDER_FAILURE"
+      ]
+    },
+    {
+      "case": "changed_ptq_checkpoint",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_qoz4ozk0\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Accuracy provenance missing or stale; rerun measure_accuracy.py"
+      ]
+    },
+    {
+      "case": "changed_accuracy_value",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_8k5pgiml\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Accuracy provenance missing or stale; rerun measure_accuracy.py"
+      ]
+    },
+    {
+      "case": "changed_accuracy_script",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_onqheeoq\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Accuracy provenance missing or stale; rerun measure_accuracy.py"
+      ]
+    },
+    {
+      "case": "missing_accuracy_manifest",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "    return io.open(self, mode, buffering, encoding, errors, newline)",
+        "           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "FileNotFoundError: [Errno 2] No such file or directory: 'C:\\\\Users\\\\10924\\\\AppData\\\\Local\\\\Temp\\\\final_project_review_xma35qn0\\\\results\\\\accuracy_manifest.json'"
+      ]
+    },
+    {
+      "case": "changed_sweep_value",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_di6on3gw\\result_checks.py\", line 22, in require",
+        "    raise RuntimeError(message)",
+        "RuntimeError: Sweep values changed; rerun design_sweep.py"
+      ]
+    }
+  ]
+}

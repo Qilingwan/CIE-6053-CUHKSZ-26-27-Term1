@@ -1,22 +1,27 @@
 """Build all tables (results/summary.md) and figures (results/figs/*.png)."""
-import json, os, pickle
+import os, tempfile
 import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from lenet.data import load_mnist
-from lenet.quant import int_forward
+from result_checks import validate_report_inputs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RES = os.path.join(HERE, 'results'); FIG = os.path.join(RES, 'figs')
+RES = os.path.join(HERE, 'results')
+# Validate every input before creating or overwriting any report artifact.
+acc, sim, sweep, validation = validate_report_inputs()
+# Render into staging: a rendering failure also leaves published files intact.
+staging = tempfile.TemporaryDirectory(prefix='.report-', dir=RES)
+FIG = os.path.join(staging.name, 'figs')
 os.makedirs(FIG, exist_ok=True)
-acc = json.load(open(os.path.join(RES, 'accuracy.json')))
-sim = json.load(open(os.path.join(RES, 'sim.json')))
-sweep = json.load(open(os.path.join(RES, 'design_sweep.json')))
 CFGS = ['int16', 'int8', 'int4', 'int2']
 MODES = ['scalar', 'scalar_opt', 'dot', 'gemm', 'gemm_blk']
 MLABEL = dict(scalar='RV32IM scalar (naive)', scalar_opt='RV32IM scalar (unrolled)', dot='DOT (FlexBits)', gemm='GEMM 4x4', gemm_blk='GEMM 4x4 + blocked')
 COL = dict(scalar='#b5b5b5', scalar_opt='#6b6b6b', dot='#e1a038', gemm='#3b75af', gemm_blk='#c4622d')
+if all(f'{c}/gemm_hybrid' in sim for c in CFGS):
+    MODES.append('gemm_hybrid')
+MLABEL['gemm_hybrid'] = 'GEMM hybrid 4x4 / 1x16'
+COL['gemm_hybrid'] = '#32865b'
 LAYERS = ['conv1', 'conv2', 'fc1', 'fc2', 'fc3']
 F_MHZ, P_BASE_MW, P_GEMM_MW = 100, 0.94, 1.06   # Session 2 slides, CMOS 55nm (RI5CY / RV-GEMM)
 plt.rcParams.update({'font.size': 10, 'axes.spines.top': False, 'axes.spines.right': False,
@@ -27,20 +32,11 @@ def tot(cfg, mode, f='cycles'):
     return sum(l[f] for l in sim[f'{cfg}/{mode}']['layers'].values())
 
 
-# ---------- INT16 with a 32-bit accumulator (what the hardware actually does)
-if 'ptq_int16_acc32' not in acc:
-    _, _, xte, yte = load_mnist()
-    E = pickle.load(open(os.path.join(HERE, 'checkpoints', 'int_ptq_int16.pkl'), 'rb'))
-    wrap = lambda A, B, b, n: (A @ B).astype(np.int32).astype(np.int64)
-    c = sum((int_forward(E, xte[i:i + 500], wrap).argmax(1) == yte[i:i + 500]).sum() for i in range(0, 10000, 500))
-    acc['ptq_int16_acc32'] = c / 10000
-    json.dump(acc, open(os.path.join(RES, 'accuracy.json'), 'w'), indent=1)
-
 md = ['# Results summary', '',
       'All numbers produced by `train.py`, `quantize.py`, `run_sim.py`, `design_sweep.py`, `analyze.py`.', '']
 
 # ---------- accuracy
-md += ['## 1. Accuracy (MNIST test set, 10 000 images, integer-only inference)', '',
+md += ['## 1. Accuracy (MNIST test set, 10 000 images, integer matmul + host postprocessing)', '',
        '| Config | layer bits (conv1,conv2,fc1,fc2,fc3) | PTQ | QAT |', '|---|---|---|---|',
        f"| FP32 | - | {acc['fp32']*100:.2f}% | |"]
 bitsdesc = dict(int16='16,16,16,16,16', int8='8,8,8,8,8', int4='8,4,4,4,8', int2='8,2,2,2,8')
@@ -84,10 +80,10 @@ md += ['', f'Useful MACs per inference: {macs:,}. Every layer of every run was c
        'so INT4/INT2 data are stored one element per byte there (same traffic as INT8).', '']
 
 fig, axs = plt.subplots(1, 2, figsize=(11, 3.6))
-x = np.arange(len(CFGS)); w = .16
+x = np.arange(len(CFGS)); w = .8 / len(MODES)
 for i, m in enumerate(MODES):
-    axs[0].bar(x + (i - 2) * w, [tot(c, m) for c in CFGS], w, label=MLABEL[m], color=COL[m])
-    axs[1].bar(x + (i - 2) * w, [tot(c, m, 'mem_rd_bytes') / 1024 for c in CFGS], w, color=COL[m])
+    axs[0].bar(x + (i - (len(MODES)-1)/2) * w, [tot(c, m) for c in CFGS], w, label=MLABEL[m], color=COL[m])
+    axs[1].bar(x + (i - (len(MODES)-1)/2) * w, [tot(c, m, 'mem_rd_bytes') / 1024 for c in CFGS], w, color=COL[m])
 axs[0].set_yscale('log'); axs[0].set_ylabel('Cycles (log)'); axs[0].set_title('Cycles per inference')
 axs[1].set_yscale('log'); axs[1].set_ylabel('KiB read (log)'); axs[1].set_title('Data-memory reads per inference')
 for a in axs:
@@ -97,7 +93,7 @@ axs[1].yaxis.set_major_locator(FixedLocator([150, 300, 600, 1200]))
 axs[1].yaxis.set_minor_locator(NullLocator())
 axs[1].set_yticklabels(['150', '300', '600', '1200'])
 h, l = axs[0].get_legend_handles_labels()
-fig.legend(h, l, ncol=5, fontsize=8.5, loc='lower center', bbox_to_anchor=(.5, -.06), frameon=False)
+fig.legend(h, l, ncol=3, fontsize=8.5, loc='lower center', bbox_to_anchor=(.5, -.15), frameon=False)
 fig.savefig(os.path.join(FIG, 'fig2_cycles_memory.png')); plt.close(fig)
 
 # ---------- per layer
@@ -144,7 +140,7 @@ from matplotlib.lines import Line2D
 leg1 = ax.legend(fontsize=7, loc='upper left', title='Roofs', title_fontsize=7)
 ax.add_artist(leg1)
 hm = [Line2D([], [], ls='', marker='o', color=COL[m], markersize=6,
-             label=MLABEL[m] + (' (INT2)' if m == 'gemm_blk' else ' (INT8)')) for m in MODES]
+             label=MLABEL[m] + (' (INT2)' if m == 'gemm_blk' else ' (INT8)')) for m in MODES if m != 'gemm_hybrid']
 hl = [Line2D([], [], ls='', marker=mk[L], color='w', markeredgecolor='k', markersize=6, label=L) for L in LAYERS]
 leg2 = ax.legend(handles=hm, fontsize=7, loc='lower right', title='Implementation', title_fontsize=7)
 ax.add_artist(leg2)
@@ -185,5 +181,38 @@ ax.set_xlabel('Data bus width (bytes / cycle)'); ax.set_ylabel('Cycles per infer
 ax.set_title('GEMM accelerator: memory-bound -> compute-bound')
 fig.savefig(os.path.join(FIG, 'fig5_bus_sweep.png')); plt.close(fig)
 
-open(os.path.join(RES, 'summary.md'), 'w').write('\n'.join(md))
+if 'gemm_hybrid' in MODES:
+    md += ['## 6. Integrated hybrid geometry (batch 1)', '',
+           'The normal runner selects 1x16 for M=1 with INT2/INT4, otherwise blocked 4x4. '
+           'Both have 16 MACs per step; equal area, frequency and power are NOT established. '
+           'Host packing, im2col and floating-point postprocessing are outside these cycle counts.', '',
+           '| Config | Blocked 4x4 cycles | Hybrid cycles | Cycle reduction |', '|---|---|---|---|']
+    for c in CFGS:
+        base, hybrid = tot(c, 'gemm_blk'), tot(c, 'gemm_hybrid')
+        md.append(f'| {c} | {base:,} | {hybrid:,} | {100*(1-hybrid/base):.2f}% |')
+    md += ['', '| INT4 layer | Selected implementation | Old cycles | New cycles |', '|---|---|---|---|']
+    for name in LAYERS:
+        old = sim['int4/gemm_blk']['layers'][name]
+        new = sim['int4/gemm_hybrid']['layers'][name]
+        md.append(f"| {name} | {new['implementation']} | {old['cycles']:,} | {new['cycles']:,} |")
+    md += ['', 'No borrowed ASIC power/area estimate is assigned to the hybrid geometry. '
+           'LUT remains an experimental correctness/cost study in demos/, not the production execution path.', '',
+           '| Hybrid config | 4 B/cycle | 8 B/cycle | 16 B/cycle |', '|---|---|---|---|']
+    for c in ('int8', 'int4', 'int2'):
+        md.append(f'| {c} | ' + ' | '.join(str(sweep[f'{c}/gemm_hybrid/bus{b}']) for b in (4,8,16)) + ' |')
+    md.append('')
+    if validation:
+        md += ['### Full-set production validation', '', validation['scope'], '']
+        for c, v in validation['configs'].items():
+            md.append(f"- {c}: {v['images']:,} images, {v['integer_outputs_checked']:,} exact FC outputs, "
+                      f"{v['correct']:,} correct predictions ({v['accuracy']*100:.2f}%).")
+        md += ['', 'Separately, tests/test_e2e.py checks all five simulated matrix products in '
+               '111 inferences across INT8/INT4/INT2 and all six runner modes.', '']
+with open(os.path.join(staging.name, 'summary.md'), 'w', encoding='utf-8') as file:
+    file.write('\n'.join(md))
+os.makedirs(os.path.join(RES, 'figs'), exist_ok=True)
+for name in os.listdir(FIG):
+    os.replace(os.path.join(FIG, name), os.path.join(RES, 'figs', name))
+os.replace(os.path.join(staging.name, 'summary.md'), os.path.join(RES, 'summary.md'))
+staging.cleanup()
 print('\n'.join(md))

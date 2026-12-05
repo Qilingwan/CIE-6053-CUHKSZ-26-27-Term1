@@ -11,11 +11,11 @@ _, _, x, y = load_mnist()
 n_ok = 0
 for cfg in ('int8', 'int4', 'int2'):
     E = pickle.load(open(os.path.join(CK, f'int_qat_{cfg}.pkl'), 'rb'))
-    for mode, imgs in (('gemm', range(10)), ('gemm_blk', range(10)), ('dot', range(5)), ('scalar', range(1, 2)), ('scalar_opt', range(2, 3))):
+    for mode, imgs in (('gemm', range(10)), ('gemm_blk', range(10)), ('gemm_hybrid', range(10)), ('dot', range(5)), ('scalar', range(1, 2)), ('scalar_opt', range(2, 3))):
         for i in imgs:
             ref = int_forward(E, x[i:i + 1])
             out = int_forward(E, x[i:i + 1], matmul=lambda A, B, b, n: run_matmul(A, B, mode, b)[0].astype(np.int64))
-            assert np.allclose(out, ref), (cfg, mode, i)
+            assert np.array_equal(out, ref), (cfg, mode, i)
             n_ok += 1
     print(cfg, 'ok')
 print(f'{n_ok} simulator inferences match the integer reference exactly')

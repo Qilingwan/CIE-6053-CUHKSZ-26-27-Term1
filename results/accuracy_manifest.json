@@ -1,0 +1,29 @@
+{
+ "schema_version": 1,
+ "metadata": {
+  "models": {
+   "fp32.pkl": "31e93f8ede43ccdcfe88b638eab75ac493281d6b06fa23af4922734dce76469a",
+   "int_ptq_int16.pkl": "dce29b4bb0d128d615b0b6b7e314ea434ec7cf137b3523069b023eb20f401695",
+   "int_ptq_int2.pkl": "9db06939917ad6513c393e09121582d3da57345ac32df598ea0231f30c0adf79",
+   "int_ptq_int4.pkl": "c4b2771eab839c9d13cc2bb7c4615ca52144e46cf9869f50ee5f9f11abda5d34",
+   "int_ptq_int8.pkl": "ab2b59b27a0d304d0dd7cf01cedb18086371486f954e91fbfc02a7548bbb7038",
+   "int_qat_int2.pkl": "fa669d6e66da93b77d0c44383a3d846ea632e802c23b7490095a2a37960f5316",
+   "int_qat_int4.pkl": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
+   "int_qat_int8.pkl": "91715ecbe0c769fb1096386a279bfecb18006d622cd7f4d54d7fbef5c9704785"
+  },
+  "sources": {
+   "measure_accuracy.py": "8b14707931d97e3188164400678d98fc36d10c9b06e53344b6c8ade4c41c3f4f",
+   "lenet/__init__.py": "586300f780f9c392baca607081379e799878cb20f9ef8f79fb231451a7bcfddb",
+   "lenet/data.py": "7a034d29d0e859900b327d5fc88f57381ca47e2a75a39b11a3227bc6cd47315e",
+   "lenet/model.py": "636a3123cd92a76628d2cfca5d13327403d5fcd347152274dee4361baf5f1a3c",
+   "lenet/quant.py": "a7515f14758350a3fe6d0a21ec58d2dfbf8afdf673f6fce720377cd511c163a0"
+  },
+  "dataset_sha256": {
+   "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+   "t10k-labels-idx1-ubyte.gz": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  "numpy": "2.1.3",
+  "images": 10000
+ },
+ "values_sha256": "3c0e777c37730e2a309c7438e2db816efaa9b594175d640a7c6799ae3c04945c"
+}

@@ -18,6 +18,10 @@ type | 8 = BLOCKED layout (our extension): each 4-wide tile of A and of B is sto
 contiguously as K x 4 elements, so GEMM_CAL can stream the whole tile in full
 bus-width bursts instead of one short load per k-step. This lets 4-bit / 2-bit
 data actually use the bandwidth saved by packing.
+
+type | 16 selects a 1x16 array, and requires the blocked-layout flag (8).
+GEMM_SET therefore selects both layout and geometry on the same accelerator.
+All geometries retain 16 MACs/step; area and clock equivalence are not assumed.
 """
 from .rv32 import MASK, sx
 
@@ -46,9 +50,12 @@ def unpack(word_bytes, bits, count, signed=True, start=0):
 class AIAccel:
     def __init__(self, cycles=None):
         self.cyc = dict(DEFAULT_ACCEL_CYCLES, **(cycles or {}))
+        if not isinstance(self.cyc['bus_bytes'], int) or self.cyc['bus_bytes'] <= 0:
+            raise ValueError('bus_bytes must be a positive integer')
         self.M = self.N = self.K = 0
         self.bits = 8
         self.blocked = False
+        self.tile_rows = self.tile_cols = 4
         self.out = [[0] * 4 for _ in range(4)]
         self.n_mac = 0
 
@@ -61,32 +68,40 @@ class AIAccel:
 
     def _cal_blocked(self, cpu, a, b):
         c, bits, K = self.cyc, self.bits, self.K
-        n = K * 4 * bits // 8
-        raw_a, raw_b = cpu.mem.read(a, n), cpu.mem.read(b, n)
-        bursts = -(-n // c['bus_bytes'])
-        cpu.st.mem_rd_bytes += 2 * n
-        cpu.st.mem_rd_ops += 2 * bursts
-        A = unpack(raw_a, bits, 4 * K)
-        B = unpack(raw_b, bits, 4 * K)
-        acc = [[0] * 4 for _ in range(4)]
+        rows, cols = self.tile_rows, self.tile_cols
+        na = (K * rows * bits + 7) // 8
+        nb = (K * cols * bits + 7) // 8
+        raw_a, raw_b = cpu.mem.read(a, na), cpu.mem.read(b, nb)
+        bursts = -(-na // c['bus_bytes']) + -(-nb // c['bus_bytes'])
+        cpu.st.mem_rd_bytes += na + nb
+        cpu.st.mem_rd_ops += bursts
+        A = unpack(raw_a, bits, rows * K)
+        B = unpack(raw_b, bits, cols * K)
+        acc = [[0] * cols for _ in range(rows)]
         for k in range(K):
-            av, bv = A[4 * k:4 * k + 4], B[4 * k:4 * k + 4]
-            for i in range(4):
+            av, bv = A[rows * k:rows * k + rows], B[cols * k:cols * k + cols]
+            for i in range(rows):
                 ai, row = av[i], acc[i]
-                for j in range(4):
+                for j in range(cols):
                     row[j] += ai * bv[j]
         self.out = acc
         self.n_mac += 16 * K
         # loads stream into a small tile buffer, overlapped with the PE array
-        return None, c['cal_overhead'] + max(2 * bursts, K * c['pe_mac']), 'gemm_cal'
+        return None, c['cal_overhead'] + max(bursts, K * c['pe_mac']), 'gemm_cal'
 
     def execute(self, cpu, f7, f3, a, b, rd_old):
         c = self.cyc
         if f7 == 0:  # GEMM_SET
             self.M, self.N = a >> 16, a & 0xFFFF
             t, self.K = b >> 16, b & 0xFFFF
+            if t & ~31 or (t & 7) not in TYPE_BITS:
+                raise ValueError('Unsupported GEMM type')
+            if t & 16 and not t & 8:
+                raise ValueError('1x16 GEMM requires blocked layout')
             self.bits = TYPE_BITS[t & 7]
             self.blocked = bool(t & 8)
+            self.tile_rows, self.tile_cols = (1, 16) if t & 16 else (4, 4)
+            self.out = [[0] * self.tile_cols for _ in range(self.tile_rows)]
             return None, c['set'], 'gemm_set'
         if f7 == 1:  # GEMM_CAL
             bits = self.bits
@@ -109,12 +124,12 @@ class AIAccel:
             self.n_mac += 16 * self.K
             return None, c['cal_overhead'] + load_cyc, 'gemm_cal'
         if f7 == 2:  # GEMM_WB
-            for i in range(4):
-                for j in range(4):
+            for i in range(self.tile_rows):
+                for j in range(self.tile_cols):
                     cpu.mem.store(a + (i * self.N + j) * 4, 4, self.out[i][j])
             cpu.st.mem_wr_bytes += 64
             cpu.st.mem_wr_ops += 16
-            return None, c['wb_overhead'] + 64 // c['bus_bytes'], 'gemm_wb'
+            return None, c['wb_overhead'] + -(-64 // c['bus_bytes']), 'gemm_wb'
         if f7 == 3:  # DOT
             bits = DOT_BITS[f3 & 3]
             signed = not (f3 & 4)

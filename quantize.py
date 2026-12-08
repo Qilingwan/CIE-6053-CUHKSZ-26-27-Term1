@@ -2,19 +2,21 @@
 Also exports QAT models if their checkpoints exist.
 
 Outputs checkpoints/int_<method>_<cfg>.pkl and results/accuracy.json
+(--dataset fashion: under checkpoints/fashion/ and results/fashion/).
 """
-import os, pickle, json
+import argparse, os, pickle, json
 import numpy as np
-from lenet.data import load_mnist
+from lenet.data import load_mnist, artifact_dirs, DATASETS
 from lenet.model import accuracy
 from lenet.quant import CONFIGS, calibrate, export_int, int_accuracy
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-CK = os.path.join(HERE, 'checkpoints'); RES = os.path.join(HERE, 'results')
-
 if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dataset', default='mnist', choices=list(DATASETS))
+    dataset = ap.parse_args().dataset
+    CK, RES = artifact_dirs(dataset)
     os.makedirs(RES, exist_ok=True)
-    xtr, ytr, xte, yte = load_mnist()
+    xtr, ytr, xte, yte = load_mnist(dataset)
     P = pickle.load(open(os.path.join(CK, 'fp32.pkl'), 'rb'))['P']
     path = os.path.join(RES, 'accuracy.json')
     R = json.load(open(path)) if os.path.exists(path) else {}

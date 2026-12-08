@@ -13,6 +13,9 @@ Implementations:
   gemm_reuse / gemm_reuse_sw / gemm_fused: gemm_hybrid geometry plus, cumulatively,
            operand-tile reuse, subword PE lanes, and fused requantizing write-back
            (see EXTENSIONS and the accel.py docstring).
+  gemm_implicit / gemm_ternary / gemm_final: gemm_fused plus implicit im2col for
+           convolutions (GEMM_FMAP), the ternary popcount datapath for 2-bit
+           layers, or both.
   dot    : FlexBits DOT.{H,B,N,C}: A row-major and B column-major, packed along K
            into 32-bit words (K padded to 32/bits).
 """
@@ -27,6 +30,7 @@ LOAD = {1: 'lb', 2: 'lh', 4: 'lw'}
 
 A_ADDR, B_ADDR, C_ADDR = 0x10000, 0x100000, 0x200000
 Q_ADDR = 0x8000          # GEMM_QSET block (fused modes)
+FMAP_DESC = 0x9000       # GEMM_FMAP descriptor (implicit im2col); the map itself sits at A_ADDR
 
 
 def pad_to(x, mult):
@@ -131,15 +135,18 @@ Lk:
 
 
 # ---------------------------------------------------------------- GEMM
-def gemm_plan(M, N, K, bits, blocked=False, vector=False, reuse_cap=None):
+def gemm_plan(M, N, K, bits, blocked=False, vector=False, reuse_cap=None,
+              implicit=False, ternary=False):
     """Tile geometry, tile sizes in bytes and loop order for a padded GEMM.
 
     With reuse_cap (operand buffer bytes) the order is chosen by choose_order;
     without it the original row-tile-outer loop is used and nothing is reused.
+    Implicit im2col streams no A bytes (tileA = 0); ternary A is 1 bit/element.
     """
     rows, cols = (1, 16) if vector else (4, 4)
     assert M % rows == 0 and N % cols == 0
-    tileA = ((K if blocked else 1) * rows * bits + 7) // 8
+    a_bits = 1 if ternary else bits
+    tileA = 0 if implicit else ((K if blocked else 1) * rows * a_bits + 7) // 8
     tileB = ((K if blocked else 1) * cols * bits + 7) // 8
     order, reuse = ('ij', False) if reuse_cap is None else \
         choose_order(M // rows, N // cols, tileA, tileB, reuse_cap)
@@ -147,7 +154,7 @@ def gemm_plan(M, N, K, bits, blocked=False, vector=False, reuse_cap=None):
 
 
 def gemm_asm(M, N, K, bits, blocked=False, vector=False,
-             reuse_cap=None, subword=False, fused=False):
+             reuse_cap=None, subword=False, fused=False, implicit=False, ternary=False):
     """CPU tile loop; padded dimensions must match the selected PE geometry.
 
     Order 'ij' walks row tiles outside and column tiles inside (A tile resident),
@@ -155,16 +162,25 @@ def gemm_asm(M, N, K, bits, blocked=False, vector=False,
     tile is peeled and the remaining inner GEMM_CALs reuse the resident tile.
     fused=True configures GEMM_QSET from Q_ADDR and writes 8-bit outputs with
     GEMM_WBQ (row stride N bytes) instead of int32 GEMM_WB.
+    implicit=True loads the feature map with GEMM_FMAP from FMAP_DESC and passes
+    output-pixel indices instead of A tile addresses; ternary=True selects the
+    popcount datapath (and replaces subword lanes).
     """
     if vector and not blocked:
         raise ValueError('1x16 GEMM requires blocked layout')
-    if (reuse_cap is not None or subword) and not blocked:
-        raise ValueError('Operand reuse and subword lanes require blocked layout')
-    plan = gemm_plan(M, N, K, bits, blocked, vector, reuse_cap)
+    if (reuse_cap is not None or subword or implicit or ternary) and not blocked:
+        raise ValueError('Operand reuse, subword lanes, implicit im2col and ternary '
+                         'require blocked layout')
+    plan = gemm_plan(M, N, K, bits, blocked, vector, reuse_cap, implicit, ternary)
     rows, cols, tileA, tileB = plan['rows'], plan['cols'], plan['tileA'], plan['tileB']
     order, reuse = plan['order'], plan['reuse']
+    if implicit and order == 'ij' and reuse:
+        raise ValueError('Implicit im2col has no A tile to keep resident')
     t = (BITS_TO_TYPE[bits] | (8 if blocked else 0) | (16 if vector else 0)
-         | (32 if subword else 0))
+         | (64 if ternary else 32 if subword else 0))
+    cal = 'gemm.cal.f' if implicit else 'gemm.cal'
+    a_init = 'li a1, 0                # first output pixel' if implicit else 'mv a1, s0               # A tile base'
+    a_step = rows if implicit else tileA
     esz = 1 if fused else 4
     head = f"""
     li s0, {A_ADDR}
@@ -178,10 +194,16 @@ def gemm_asm(M, N, K, bits, blocked=False, vector=False,
         head += f"""    li t2, {Q_ADDR}
     gemm.qset t2
 """
+    if implicit:
+        head += f"""    li t2, {FMAP_DESC}
+    gemm.fmap t2
+"""
     wb = 'gemm.wbq a3, t1' if fused else 'gemm.wb a3'
     if order == 'ij':
-        extra_stride = f'li s6, {tileB}' if vector else ''
-        b_stride = 's6' if vector else 's5'
+        # B tiles step by tileB; s5 (the A step) serves both only when they are equal.
+        own_b = a_step != tileB
+        extra_stride = f'li s6, {tileB}' if own_b else ''
+        b_stride = 's6' if own_b else 's5'
         step = f"""    {wb}
     add a2, a2, {b_stride}
     addi a3, a3, {cols * esz}
@@ -195,15 +217,15 @@ Lj: gemm.cal.ra a1, a2
 {step}    blt t1, s4, Lj
 Lx: """
         else:
-            inner = f"""Lj: gemm.cal a1, a2
+            inner = f"""Lj: {cal} a1, a2
 {step}    blt t1, s4, Lj
 """
         return head + f"""    li s3, {M}
     li s4, {N}
-    li s5, {tileA}          # byte step between tiles
+    li s5, {a_step}          # byte step between tiles
     {extra_stride}
     li t0, 0                # i0
-    mv a1, s0               # A tile base
+    {a_init}
 Li: li t1, 0                # j0
     mv a2, s1               # B tile base
     mul a3, t0, s4{c_row}
@@ -221,25 +243,25 @@ Li: li t1, 0                # j0
     addi t0, t0, {rows}
 """
     if reuse:
-        inner = f"""    gemm.cal a1, a2
+        inner = f"""    {cal} a1, a2
 {step}    bge t0, s3, Lx
-Li: gemm.cal.rb a1, a2
+Li: {cal + ('rb' if implicit else '.rb')} a1, a2
 {step}    blt t0, s3, Li
 Lx: """
     else:
-        inner = f"""Li: gemm.cal a1, a2
+        inner = f"""Li: {cal} a1, a2
 {step}    blt t0, s3, Li
 """
     return head + f"""    li s3, {M}
     li s4, {N}
-    li s5, {tileA}          # A tile step
+    li s5, {a_step}          # A tile step
     li s6, {tileB}          # B tile step
     li s7, {rows * N * esz}   # C step between row tiles
     li t1, 0                # j0
     mv a2, s1               # B tile base
     mv a4, s2               # C column base
 Lj: li t0, 0                # i0
-    mv a1, s0
+    {a_init.split('#')[0].strip()}
     mv a3, a4
 {inner}    add a2, a2, s6
     addi a4, a4, {cols * esz}
@@ -312,6 +334,9 @@ EXTENSIONS = {
     'gemm_reuse': dict(reuse=True),
     'gemm_reuse_sw': dict(reuse=True, subword=True),
     'gemm_fused': dict(reuse=True, subword=True, fused=True),
+    'gemm_implicit': dict(reuse=True, subword=True, fused=True, implicit=True),
+    'gemm_ternary': dict(reuse=True, subword=True, fused=True, ternary=True),
+    'gemm_final': dict(reuse=True, subword=True, fused=True, implicit=True, ternary=True),
 }
 
 
@@ -320,6 +345,11 @@ def resolve_mode(mode, rows, bits):
     if mode == 'gemm_hybrid' or mode in EXTENSIONS:
         return 'gemm_vec' if rows == 1 and bits in (2, 4) else 'gemm_blk'
     return mode
+
+
+def fmap_bytes(fmap, bits):
+    """GEMM_FMAP feature map: C x H x W elements packed in c, y, x order."""
+    return pack(np.asarray(fmap['x'], np.int64).ravel(), bits)
 
 
 def requant_block(requant, Np):
@@ -332,11 +362,14 @@ def requant_block(requant, Np):
     return words.astype('<i4').tobytes()
 
 
-def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None, requant=None):
+def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None, requant=None, fmap=None):
     """A: (M,K) int, B: (K,N) int. Returns (C as np.int32 (M,N), Stats).
 
-    requant (gemm_fused only): dict(m0, shift, qmax, bias[N]) for GEMM_QSET;
+    requant (fused modes): dict(m0, shift, qmax, bias[N]) for GEMM_QSET;
     the result is then the fused 8-bit activation (M,N) instead of int32 sums.
+    fmap (implicit-im2col modes, convolutions): dict(x=(C,H,W) ints, k, pad) whose
+    im2col is A; the simulator then reads x instead of A. Ternary modes run 2-bit
+    layers on the popcount datapath, which requires A in {0,1} and B in {-1,0,1}.
     """
     A = np.asarray(A, np.int64); B = np.asarray(B, np.int64)
     if A.ndim != 2 or B.ndim != 2 or not all(A.shape) or not all(B.shape) or A.shape[1] != B.shape[0]:
@@ -346,10 +379,17 @@ def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None, requant=Non
     M, K = A.shape; N = B.shape[1]
     ext = EXTENSIONS.get(mode, {})
     if requant is not None and not ext.get('fused'):
-        raise ValueError('requant requires the gemm_fused mode')
+        raise ValueError('requant requires a fused mode')
+    if fmap is not None and not ext.get('implicit'):
+        raise ValueError('fmap requires an implicit-im2col mode')
+    ternary = ext.get('ternary', False) and bits == 2
+    if ternary and (not np.isin(A, (0, 1)).all() or not np.isin(B, (-1, 0, 1)).all()):
+        raise ValueError('Ternary layers need A in {0,1} and B in {-1,0,1}')
+    a_bits = 1 if ternary else bits
     cap = dict(DEFAULT_ACCEL_CYCLES, **(accel_cycles or {}))['tile_buf_bytes'] \
         if ext.get('reuse') else None
-    opts = dict(reuse_cap=cap, subword=ext.get('subword', False), fused=requant is not None)
+    opts = dict(reuse_cap=cap, subword=ext.get('subword', False), fused=requant is not None,
+                implicit=fmap is not None, ternary=ternary)
     mode = resolve_mode(mode, M, bits)
     mem = Memory(1 << 23)
     if mode == 'scalar':
@@ -376,7 +416,8 @@ def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None, requant=Non
         Mp, Np = M, pad_to(N, 16)
         Bp = np.zeros((K, Np), np.int64); Bp[:, :N] = B
         # Each row is separately byte-aligned, including odd INT2/INT4 K.
-        a_raw = b''.join(pack(row, bits) for row in A)
+        a_raw = fmap_bytes(fmap, a_bits) if fmap is not None else \
+            b''.join(pack(row, a_bits) for row in A)
         b_raw = pack(Bp.reshape(K, Np // 16, 16).transpose(1, 0, 2), bits)
         if max(Mp, Np, K) > 65535 or A_ADDR + len(a_raw) > B_ADDR or B_ADDR + len(b_raw) > C_ADDR or C_ADDR + Mp*Np*4 > len(mem.b):
             raise ValueError('1x16 matrices exceed instruction or memory capacity')
@@ -390,7 +431,9 @@ def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None, requant=Non
         # blocked layout: tile i -> K x 4 contiguous
         Ab = Ap.reshape(Mp // 4, 4, K).transpose(0, 2, 1)
         Bb = Bp.reshape(K, Np // 4, 4).transpose(1, 0, 2)
-        mem.write(A_ADDR, pack(Ab, bits))
+        # Tiles are packed separately so each starts on a byte (1-bit A, odd K).
+        mem.write(A_ADDR, fmap_bytes(fmap, a_bits) if fmap is not None else
+                  b''.join(pack(tile, a_bits) for tile in Ab))
         mem.write(B_ADDR, pack(Bb, bits))
         src, Mo, No = gemm_asm(Mp, Np, K, bits, blocked=True, **opts), Mp, Np
     elif mode == 'dot':
@@ -408,9 +451,12 @@ def run_matmul(A, B, mode, bits, cpu_cycles=None, accel_cycles=None, requant=Non
     mem.write(0, code)
     if requant is not None:
         block = requant_block(requant, No)
-        if Q_ADDR + len(block) > A_ADDR:
+        if Q_ADDR + len(block) > FMAP_DESC:
             raise ValueError('Requantization block exceeds its region')
         mem.write(Q_ADDR, block)
+    if fmap is not None:
+        C, H, W = np.shape(fmap['x'])
+        mem.write(FMAP_DESC, np.array([A_ADDR, C, H, W, fmap['k'], fmap['pad']], '<i4').tobytes())
     cpu = CPU(mem, AIAccel(accel_cycles), cpu_cycles)
     st = cpu.run(0)
     if requant is not None:

@@ -1,4 +1,5 @@
-"""Exploratory extensions: operand reuse, subword lanes, fused requantizing write-back."""
+"""Exploratory extensions: operand reuse, subword lanes, fused requantizing write-back,
+implicit im2col (GEMM_FMAP) and the ternary popcount datapath."""
 import os
 import sys
 import unittest
@@ -8,6 +9,7 @@ from rvsim import CPU, Memory, assemble
 from rvsim.accel import AIAccel
 from rvsim.kernels import run_matmul, choose_order, pack, EXTENSIONS
 from explore.fused import fixed_point, requantize
+from lenet.model import im2col
 
 
 def wrap32(A, B):
@@ -116,7 +118,76 @@ class ExtensionTests(unittest.TestCase):
             cpu.accel.execute(cpu, 5, 0, 4096, 0, 0)
 
     def test_modes_registered(self):
-        self.assertEqual(list(EXTENSIONS), ['gemm_reuse', 'gemm_reuse_sw', 'gemm_fused'])
+        self.assertEqual(list(EXTENSIONS), ['gemm_reuse', 'gemm_reuse_sw', 'gemm_fused',
+                                            'gemm_implicit', 'gemm_ternary', 'gemm_final'])
+
+    def test_new_encodings(self):
+        code, _ = assemble('gemm.cal.f a1, a2\ngemm.cal.frb a1, a2\ngemm.fmap t2')
+        words = [int.from_bytes(code[i:i + 4], 'little') for i in range(0, len(code), 4)]
+        self.assertEqual([(w >> 25, (w >> 12) & 7, w & 0x7F) for w in words],
+                         [(1, 4, 0x77), (1, 6, 0x77), (6, 0, 0x77)])
+
+    def test_implicit_im2col_exact(self):
+        rng = np.random.default_rng(11)
+        # (C, H, W, k, pad, N): LeNet conv1/conv2 shapes, odd sizes, Ho*Wo not a multiple of 4
+        for C, H, W, k, pad, N in ((1, 28, 28, 5, 2, 6), (6, 14, 14, 5, 0, 16), (2, 7, 6, 3, 1, 5),
+                                   (3, 5, 5, 5, 0, 3), (1, 3, 4, 2, 1, 4)):
+            for bits in (2, 4, 8):
+                hi = (1 << (bits - 1)) - 1
+                x = rng.integers(0, hi + 1, (1, C, H, W))
+                A = np.asarray(im2col(x, k, pad)[0], np.int64)
+                B = rng.integers(-hi, hi + 1, (C * k * k, N))
+                fmap = dict(x=x[0], k=k, pad=pad)
+                for mode in ('gemm_implicit', 'gemm_final'):
+                    for acc in ({}, {'bus_bytes': 3}, {'tile_buf_bytes': 1}):
+                        C_, st = run_matmul(A, B, mode, bits, accel_cycles=acc, fmap=fmap)
+                        np.testing.assert_array_equal(C_, wrap32(A, B))
+                        if (C, H, W) in ((1, 28, 28), (6, 14, 14)):   # LeNet: the map is far smaller than im2col
+                            _, ref = run_matmul(A, B, 'gemm_fused', bits, accel_cycles=acc)
+                            self.assertLess(st.mem_rd_bytes, ref.mem_rd_bytes)
+
+    def test_implicit_guards(self):
+        x = np.ones((1, 6, 14, 14), int)
+        A = np.asarray(im2col(x, 5, 0)[0], np.int64)
+        B = np.ones((150, 16), int)
+        with self.assertRaises(ValueError):                      # fmap only in implicit modes
+            run_matmul(A, B, 'gemm_fused', 8, fmap=dict(x=x[0], k=5, pad=0))
+        with self.assertRaises(ValueError):                      # 1,176-byte map > 1 KB buffer
+            run_matmul(A, B, 'gemm_implicit', 8, accel_cycles={'fmap_buf_bytes': 1024},
+                       fmap=dict(x=x[0], k=5, pad=0))
+        cpu = CPU(Memory(65536), AIAccel())
+        cpu.accel.execute(cpu, 0, 0, (4 << 16) | 4, ((2 | 8) << 16) | 9, 0)
+        with self.assertRaises(RuntimeError):                    # no feature map loaded
+            cpu.accel.execute(cpu, 1, 4, 0, 4096, 0)
+        with self.assertRaises(ValueError):                      # implicit excludes A reuse
+            cpu.accel.execute(cpu, 1, 5, 0, 4096, 0)
+
+    def test_ternary_exact_and_cycles(self):
+        rng = np.random.default_rng(12)
+        for M, K, N in SHAPES + ((4, 150, 16), (1, 400, 120)):
+            A = rng.integers(0, 2, (M, K))
+            B = rng.integers(-1, 2, (K, N))
+            for mode in ('gemm_ternary', 'gemm_final'):
+                for acc in ({}, {'bus_bytes': 3}, {'tile_buf_bytes': 1}):
+                    C, _ = run_matmul(A, B, mode, 2, accel_cycles=acc)
+                    np.testing.assert_array_equal(C, A @ B)
+        for K in (1, 32, 33, 150):
+            cpu = CPU(Memory(65536), AIAccel())
+            cpu.accel.execute(cpu, 0, 0, (4 << 16) | 4, ((4 | 8 | 64) << 16) | K, 0)
+            cpu.accel.execute(cpu, 1, 0, 4096, 8192, 0)
+            self.assertEqual(cpu.accel.execute(cpu, 1, 3, 4096, 8192, 0)[1], 2 + -(-K // 32))
+
+    def test_ternary_guards(self):
+        with self.assertRaises(ValueError):                      # activation 2 is not binary
+            run_matmul(np.full((1, 8), 2), np.ones((8, 1), int), 'gemm_ternary', 2)
+        with self.assertRaises(ValueError):                      # weight -2 is not ternary
+            run_matmul(np.ones((1, 8), int), np.full((8, 1), -2), 'gemm_ternary', 2)
+        C, _ = run_matmul(np.full((2, 8), 2), np.full((8, 3), -2), 'gemm_ternary', 4)
+        np.testing.assert_array_equal(C, np.full((2, 3), -32))   # other widths keep the multipliers
+        cpu = CPU(Memory(65536), AIAccel())
+        for t in (2 | 8 | 64, 4 | 8 | 32 | 64, 4 | 64):          # 8-bit, with subword, non-blocked
+            with self.assertRaises(ValueError):
+                cpu.accel.execute(cpu, 0, 0, (4 << 16) | 4, (t << 16) | 8, 0)
 
 
 if __name__ == '__main__':

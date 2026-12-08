@@ -63,6 +63,18 @@
     "gemm_fused": {
      "images": 10,
      "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
     }
    }
   },
@@ -114,6 +126,18 @@
      "exact_logits": true
     },
     "gemm_fused": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
      "images": 10,
      "exact_logits": true
     }
@@ -169,6 +193,53 @@
     "gemm_fused": {
      "images": 10,
      "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
+    }
+   },
+   "ternary_check": {
+    "images": 10000,
+    "exact_logits": true,
+    "activation_values": {
+     "conv2": [
+      0,
+      1
+     ],
+     "fc1": [
+      0,
+      1
+     ],
+     "fc2": [
+      0,
+      1
+     ]
+    },
+    "weight_values": {
+     "conv2": [
+      -1,
+      0,
+      1
+     ],
+     "fc1": [
+      -1,
+      0,
+      1
+     ],
+     "fc2": [
+      -1,
+      0,
+      1
+     ]
     }
    }
   }

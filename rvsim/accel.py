@@ -29,11 +29,24 @@ type | 32 = SUBWORD lanes: each PE splits its 8-bit multiplier into
   lanes = max(1, 8 // bits) narrow multipliers, so one PE step consumes
   `lanes` consecutive k values (INT4: 2, INT2: 4). PE cycles = ceil(K / lanes).
 
-GEMM_CAL funct3 = operand reuse (gemm.cal / .ra / .rb / .rab):
+type | 64 = TERNARY (requires 2-bit elements, excludes the subword flag): A
+  elements are binary activations {0,1} packed one bit each, B elements are
+  ternary weights {-1,0,1} in 2-bit code. Each PE splits a B word into a
+  positive and a negative bitmap and computes, for 32 k values per step,
+    popcount(a & w_pos) - popcount(a & w_neg)
+  with AND gates and two popcount trees instead of multipliers.
+  PE cycles = ceil(K / 32). Codes outside {-1,0,1} (and A outside {0,1}) raise.
+
+GEMM_CAL funct3 (gemm.cal / .ra / .rb / .rab / .f / .frb):
   bit0 = reuse the A tile, bit1 = reuse the B tile held in the local tile
   buffer from the previous GEMM_CAL. A reused tile is neither read from memory
   nor counted as traffic. Each operand buffer holds one tile of at most
   `tile_buf_bytes`; larger tiles are not retained, and GEMM_SET clears both.
+  bit2 = implicit im2col: rs1 is the first output-pixel index m0 instead of an
+  address, and the A tile (rows x K window elements) is generated from the
+  feature map held by GEMM_FMAP, without bus traffic. The window generator is
+  assumed to read rows x lanes elements per PE step from the GEMM_FMAP buffer
+  (multi-ported), so PE time is unchanged. bit2 excludes bit0.
 
   funct7=4  GEMM_QSET rs1 = address of a requantization block, read once per
             layer: int32 M0, int32 shift, int32 qmax, then N int32 biases
@@ -44,6 +57,13 @@ GEMM_CAL funct3 = operand reuse (gemm.cal / .ra / .rb / .rab):
               q = clip((((acc << F) + bias[j]) * M0 + 2^(s-1)) >> s, 0, qmax)
             stored as one byte per element (row stride N bytes). Hardware per
             element: a 40-bit adder, a 40x32 multiplier, shifter and clamp.
+  funct7=6  GEMM_FMAP rs1 = address of a descriptor of six int32 words:
+            feature-map address, C, H, W, k, pad. Loads the C x H x W feature
+            map (A element width of the current GEMM_SET, packed in c, y, x
+            order) once per layer into a `fmap_buf_bytes` buffer for implicit
+            im2col: A[m, (c*k + ki)*k + kj] = x[c, ho+ki-pad, wo+kj-pad] with
+            (ho, wo) = divmod(m, Wo), stride 1, zero outside the map.
+            Requires K == C*k*k and M >= Ho*Wo; GEMM_SET clears the map.
 """
 from .rv32 import MASK, sx
 
@@ -60,7 +80,9 @@ DEFAULT_ACCEL_CYCLES = dict(
     dot=1,
     tile_buf_bytes=2048,  # capacity of each local operand tile buffer (reuse)
     requant=1,            # GEMM_WBQ multiply/shift/clamp stage
+    fmap_buf_bytes=2048,  # capacity of the GEMM_FMAP feature-map buffer
 )
+TERNARY_LANES = 32        # k values per PE step in ternary mode (32-bit popcount)
 
 
 def unpack(word_bytes, bits, count, signed=True, start=0):
@@ -82,6 +104,9 @@ class AIAccel:
         self.blocked = False
         self.tile_rows = self.tile_cols = 4
         self.lanes = 1
+        self.a_bits = 8                      # A element width (1 in ternary mode)
+        self.ternary = False
+        self.fmap = None                     # (values, C, H, W, k, pad, Ho, Wo)
         self.held = {'A': None, 'B': None}   # unpacked tiles kept for reuse
         self.rq = None                       # (M0, shift, qmax, biases)
         self.out = [[0] * 4 for _ in range(4)]
@@ -94,38 +119,76 @@ class AIAccel:
         raw = cpu.mem.read(addr, nbytes)
         return unpack(raw, bits, 4), -(-nbytes // self.cyc['bus_bytes'])
 
-    def _tile(self, cpu, name, addr, count, reuse):
+    def _tile(self, cpu, name, addr, count, reuse, bits, signed=True):
         """Unpacked operand tile and its bus bursts (0 when reused from the buffer)."""
         if reuse:
             if self.held[name] is None:
                 raise RuntimeError(f'GEMM_CAL reuses tile {name} that is not held')
             return self.held[name], 0
-        n = (count * self.bits + 7) // 8
+        n = (count * bits + 7) // 8
         cpu.st.mem_rd_bytes += n
         bursts = -(-n // self.cyc['bus_bytes'])
         cpu.st.mem_rd_ops += bursts
-        vals = unpack(cpu.mem.read(addr, n), self.bits, count)
+        vals = unpack(cpu.mem.read(addr, n), bits, count, signed)
         self.held[name] = vals if n <= self.cyc['tile_buf_bytes'] else None
         return vals, bursts
+
+    def _window(self, m0, rows, K):
+        """Implicit im2col: the rows x K A tile (k-major) for output pixels m0.."""
+        if self.fmap is None:
+            raise RuntimeError('Implicit im2col GEMM_CAL before GEMM_FMAP')
+        x, C, H, W, k, pad, Ho, Wo = self.fmap
+        tile = [0] * (rows * K)
+        for i in range(rows):
+            m = m0 + i
+            if m >= Ho * Wo:
+                continue                       # padded output rows are zero
+            ho, wo = divmod(m, Wo)
+            for kk in range(K):
+                ch, r = divmod(kk, k * k)
+                y, xx = ho + r // k - pad, wo + r % k - pad
+                if 0 <= y < H and 0 <= xx < W:
+                    tile[rows * kk + i] = x[(ch * H + y) * W + xx]
+        self.held['A'] = None
+        return tile
 
     def _cal_blocked(self, cpu, a, b, f3):
         c, K = self.cyc, self.K
         rows, cols = self.tile_rows, self.tile_cols
-        A, ba = self._tile(cpu, 'A', a, rows * K, f3 & 1)
-        B, bb = self._tile(cpu, 'B', b, cols * K, f3 & 2)
+        if f3 & 4:
+            if f3 & 1:
+                raise ValueError('Implicit im2col excludes A-tile reuse')
+            A, ba = self._window(a, rows, K), 0
+        else:
+            A, ba = self._tile(cpu, 'A', a, rows * K, f3 & 1, self.a_bits, not self.ternary)
+        B, bb = self._tile(cpu, 'B', b, cols * K, f3 & 2, self.bits)
         bursts = ba + bb
-        acc = [[0] * cols for _ in range(rows)]
-        for k in range(K):
-            av, bv = A[rows * k:rows * k + rows], B[cols * k:cols * k + cols]
-            for i in range(rows):
-                ai, row = av[i], acc[i]
-                for j in range(cols):
-                    row[j] += ai * bv[j]
+        if self.ternary:
+            acc = self._popcount_tile(A, B, rows, cols, K)
+        else:
+            acc = [[0] * cols for _ in range(rows)]
+            for k in range(K):
+                av, bv = A[rows * k:rows * k + rows], B[cols * k:cols * k + cols]
+                for i in range(rows):
+                    ai, row = av[i], acc[i]
+                    for j in range(cols):
+                        row[j] += ai * bv[j]
         self.out = acc
         self.n_mac += 16 * K
         # loads stream into a small tile buffer, overlapped with the PE array
         pe_steps = -(-K // self.lanes)
         return None, c['cal_overhead'] + max(bursts, pe_steps * c['pe_mac']), 'gemm_cal'
+
+    @staticmethod
+    def _popcount_tile(A, B, rows, cols, K):
+        """Ternary datapath: bitmaps over k, AND, popcount, subtract (no multiplier)."""
+        if any(v not in (0, 1) for v in A) or any(v not in (-1, 0, 1) for v in B):
+            raise ValueError('Ternary GEMM needs A in {0,1} and B in {-1,0,1}')
+        a = [sum(1 << k for k in range(K) if A[rows * k + i]) for i in range(rows)]
+        pos = [sum(1 << k for k in range(K) if B[cols * k + j] == 1) for j in range(cols)]
+        neg = [sum(1 << k for k in range(K) if B[cols * k + j] == -1) for j in range(cols)]
+        return [[(a[i] & pos[j]).bit_count() - (a[i] & neg[j]).bit_count()
+                 for j in range(cols)] for i in range(rows)]
 
     def _tile_values(self):
         return [(i, j, v) for i, row in enumerate(self.out) for j, v in enumerate(row)]
@@ -135,14 +198,20 @@ class AIAccel:
         if f7 == 0:  # GEMM_SET
             self.M, self.N = a >> 16, a & 0xFFFF
             t, self.K = b >> 16, b & 0xFFFF
-            if t & ~63 or (t & 7) not in TYPE_BITS:
+            if t & ~127 or (t & 7) not in TYPE_BITS:
                 raise ValueError('Unsupported GEMM type')
-            if t & 48 and not t & 8:
-                raise ValueError('1x16 and subword GEMM require blocked layout')
+            if t & 112 and not t & 8:
+                raise ValueError('1x16, subword and ternary GEMM require blocked layout')
+            if t & 64 and (TYPE_BITS[t & 7] != 2 or t & 32):
+                raise ValueError('Ternary GEMM needs 2-bit elements and excludes subword lanes')
             self.bits = TYPE_BITS[t & 7]
             self.blocked = bool(t & 8)
             self.tile_rows, self.tile_cols = (1, 16) if t & 16 else (4, 4)
-            self.lanes = max(1, 8 // self.bits) if t & 32 else 1
+            self.ternary = bool(t & 64)
+            self.a_bits = 1 if self.ternary else self.bits
+            self.lanes = TERNARY_LANES if self.ternary else \
+                max(1, 8 // self.bits) if t & 32 else 1
+            self.fmap = None
             self.held = {'A': None, 'B': None}
             self.out = [[0] * self.tile_cols for _ in range(self.tile_rows)]
             return None, c['set'], 'gemm_set'
@@ -151,7 +220,7 @@ class AIAccel:
             if self.blocked:
                 return self._cal_blocked(cpu, a, b, f3)
             if f3:
-                raise ValueError('Operand reuse requires blocked layout')
+                raise ValueError('Operand reuse and implicit im2col require blocked layout')
             rowA = self.M * bits // 8
             rowB = self.N * bits // 8
             acc = [[0] * 4 for _ in range(4)]
@@ -201,6 +270,22 @@ class AIAccel:
             cpu.st.mem_wr_bytes += n
             cpu.st.mem_wr_ops += beats
             return None, c['wb_overhead'] + c['requant'] + beats, 'gemm_wbq'
+        if f7 == 6:  # GEMM_FMAP
+            raw = cpu.mem.read(a, 24)
+            addr, C, H, W, k, pad = (int.from_bytes(raw[i:i + 4], 'little') for i in range(0, 24, 4))
+            Ho, Wo = H + 2 * pad - k + 1, W + 2 * pad - k + 1
+            if not (self.blocked and C and k and Ho > 0 and Wo > 0 and self.K == C * k * k
+                    and self.M >= Ho * Wo):
+                raise ValueError('GEMM_FMAP geometry does not match GEMM_SET')
+            n = (C * H * W * self.a_bits + 7) // 8
+            if n > c['fmap_buf_bytes']:
+                raise ValueError(f'Feature map of {n} bytes exceeds the {c["fmap_buf_bytes"]}-byte buffer')
+            x = unpack(cpu.mem.read(addr, n), self.a_bits, C * H * W, not self.ternary)
+            self.fmap = (x, C, H, W, k, pad, Ho, Wo)
+            bursts = -(-24 // c['bus_bytes']) + -(-n // c['bus_bytes'])
+            cpu.st.mem_rd_bytes += 24 + n
+            cpu.st.mem_rd_ops += bursts
+            return None, c['set'] + bursts, 'gemm_fmap'
         if f7 == 3:  # DOT
             bits = DOT_BITS[f3 & 3]
             signed = not (f3 & 4)

@@ -1,8 +1,9 @@
-"""Ablation of the exploratory GEMM extensions on one LeNet-5 inference.
+"""Ablation of the exploratory accelerator extensions on one LeNet-5 inference.
 
 For INT8/INT4/INT2 (QAT models) every layer runs as machine code on the
-simulator under gemm_hybrid (baseline), gemm_reuse, gemm_reuse_sw and
-gemm_fused. Each layer is checked bit-exactly against NumPy and each final
+simulator under gemm_hybrid (baseline) and every mode in rvsim.kernels.EXTENSIONS
+(gemm_reuse, gemm_reuse_sw, gemm_fused, gemm_implicit, gemm_ternary, gemm_final).
+Each layer is checked bit-exactly against NumPy and each final
 logit vector against its reference model. Writes explore/results/ablation.json.
   python -m explore.run_ablation
 """
@@ -24,7 +25,7 @@ MODES = ('gemm_hybrid', *EXTENSIONS)
 SCALAR_OPT_CYCLES = 3208434     # results/sim.json, unrolled RV32IM, identical for all configs
 BUFS = (256, 512, 1024, 2048)
 BUSES = (4, 8, 16)
-ACCEL_CLASSES = ('gemm_set', 'gemm_qset', 'gemm_cal', 'gemm_wb', 'gemm_wbq')
+ACCEL_CLASSES = ('gemm_set', 'gemm_qset', 'gemm_fmap', 'gemm_cal', 'gemm_wb', 'gemm_wbq')
 
 
 class CycleTap:
@@ -44,19 +45,23 @@ class CycleTap:
         rv32.Stats.add = self.orig
 
 
-def layer_plan(mode, A, B, bits, accel):
+def layer_plan(mode, A, B, bits, accel, fmap):
     M, K = A.shape
     N = B.shape[1]
+    ext = EXTENSIONS.get(mode, {})
     geom = resolve_mode(mode, M, bits)
     vector = geom == 'gemm_vec'
     Mp = M if vector else pad_to(M, 4)
     Np = pad_to(N, 16 if vector else 4)
-    cap = accel['tile_buf_bytes'] if EXTENSIONS.get(mode, {}).get('reuse') else None
-    plan = gemm_plan(Mp, Np, K, bits, True, vector, cap)
+    cap = accel['tile_buf_bytes'] if ext.get('reuse') else None
+    ternary = ext.get('ternary', False) and bits == 2
+    plan = gemm_plan(Mp, Np, K, bits, True, vector, cap, fmap is not None, ternary)
     resident = None
     if plan['reuse']:
         resident = plan['tileA'] if plan['order'] == 'ij' else plan['tileB']
+    fmap_bytes = None if fmap is None else (int(np.size(fmap['x'])) * (1 if ternary else bits) + 7) // 8
     return dict(geometry='1x16' if vector else '4x4', order=plan['order'], reuse=plan['reuse'],
+                implicit_im2col=fmap is not None, ternary=ternary, fmap_bytes=fmap_bytes,
                 tileA_bytes=plan['tileA'], tileB_bytes=plan['tileB'], resident_bytes=resident)
 
 
@@ -64,25 +69,28 @@ def run(cfg, mode, E, x, accel_cycles=None):
     accel = dict(DEFAULT_ACCEL_CYCLES, **(accel_cycles or {}))
     layers = {}
 
-    def mm(A, B, bits, name, rq=None):
-        fused = mode == 'gemm_fused' and rq is not None
+    ext = EXTENSIONS.get(mode, {})
+
+    def mm(A, B, bits, name, rq=None, fmap=None):
+        fused = ext.get('fused', False) and rq is not None
+        fmap = fmap if ext.get('implicit') else None
         with CycleTap() as tap:
             C, st = run_matmul(A, B, mode, bits, accel_cycles=accel_cycles,
-                               requant=rq if fused else None)
+                               requant=rq if fused else None, fmap=fmap)
         acc = A @ B
         expect = requantize(acc, rq) if fused else acc.astype(np.int32)
         if not np.array_equal(C.astype(np.int64), np.asarray(expect, np.int64)):
             raise AssertionError((cfg, mode, name, 'layer mismatch'))
         accel_cyc = sum(tap.by[c] for c in ACCEL_CLASSES)
         layers[name] = dict(M=A.shape[0], K=A.shape[1], N=B.shape[1], bits=bits,
-                            fused_writeback=fused, **layer_plan(mode, A, B, bits, accel),
+                            fused_writeback=fused, **layer_plan(mode, A, B, bits, accel, fmap),
                             cycles=st.cycles, instret=st.instret,
                             mem_rd_bytes=st.mem_rd_bytes, mem_wr_bytes=st.mem_wr_bytes,
                             cycles_by_class={c: tap.by[c] for c in ACCEL_CLASSES if tap.by[c]},
                             cpu_cycles=st.cycles - accel_cyc)
         return C.astype(np.int64)
 
-    if mode == 'gemm_fused':
+    if ext.get('fused'):
         out = int_forward_fused(E, x, matmul=mm)
         ref = int_forward_fused(E, x)
     else:
@@ -109,6 +117,9 @@ def main():
             r = run(cfg, mode, E, x)
             base = base or r['total']['cycles']
             r['speedup_vs_hybrid'] = round(base / r['total']['cycles'], 3)
+            if 'gemm_fused' in R['configs'][cfg]:
+                r['speedup_vs_fused'] = round(
+                    R['configs'][cfg]['gemm_fused']['total']['cycles'] / r['total']['cycles'], 3)
             r['speedup_vs_scalar_opt'] = round(SCALAR_OPT_CYCLES / r['total']['cycles'], 1)
             R['configs'][cfg][mode] = r
             t = r['total']
@@ -126,6 +137,15 @@ def main():
                 t = run(cfg, 'gemm_fused', E, x, dict(bus_bytes=bus, tile_buf_bytes=buf))
                 R['sweep']['cycles'][f'{cfg}/bus{bus}/buf{buf}'] = t['total']['cycles']
             print(cfg, f'bus={bus}', [R['sweep']['cycles'][f'{cfg}/bus{bus}/buf{b}'] for b in BUFS], flush=True)
+    # Bus-width sensitivity of the complete set (default buffers).
+    R['sweep_final'] = dict(mode='gemm_final', bus_bytes=list(BUSES), cycles={})
+    for cfg in CFGS:
+        with open(ROOT / 'checkpoints' / f'int_qat_{cfg}.pkl', 'rb') as f:
+            E = pickle.load(f)
+        for bus in BUSES:
+            R['sweep_final']['cycles'][f'{cfg}/bus{bus}'] = \
+                run(cfg, 'gemm_final', E, x, dict(bus_bytes=bus))['total']['cycles']
+        print(cfg, 'gemm_final bus', [R['sweep_final']['cycles'][f'{cfg}/bus{b}'] for b in BUSES], flush=True)
     out = ROOT / 'explore' / 'results' / 'ablation.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(R, indent=1), encoding='utf-8')

@@ -64,8 +64,10 @@ def maxpool_int(q, nb, Ho, Wo, cout):
 def int_forward_fused(E, x, F=None, matmul=None):
     """Integer inference with fused requantization; returns float logits.
 
-    matmul(A, B, bits, name, rq) -> int matrix: the 8-bit activations when rq
-    is given, else int32 sums (last layer). Default: NumPy reference.
+    matmul(A, B, bits, name, rq, fmap) -> int matrix: the 8-bit activations when
+    rq is given, else int32 sums (last layer). fmap = dict(x=(C,H,W), k, pad), the
+    integer input whose im2col is A, for convolutions of a single image (else
+    None), so that implicit-im2col kernels can read it. Default: NumPy reference.
     """
     F = export_fused(E) if F is None else F
     nb = x.shape[0]
@@ -78,7 +80,9 @@ def int_forward_fused(E, x, F=None, matmul=None):
             acc = A @ e['B']
             out = acc if last else requantize(acc, rq)
         else:
-            out = np.asarray(matmul(A, e['B'], e['bits'], e['name'], rq), np.int64)
+            fmap = dict(x=a_q[0], k=e['k'], pad=e['pad']) \
+                if e['type'] == 'conv' and nb == 1 else None
+            out = np.asarray(matmul(A, e['B'], e['bits'], e['name'], rq, fmap), np.int64)
         if last:
             return post(e, out, shp, nb, True)
         a_q = maxpool_int(out, nb, *shp, e['cout']) if e['type'] == 'conv' else out

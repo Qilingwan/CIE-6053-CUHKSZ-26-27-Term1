@@ -2,9 +2,13 @@
 
 1. NumPy reference (explore.fused) on all 10,000 MNIST test images for the INT8,
    INT4 and INT2 QAT models, against the original float-requant pipeline.
-2. Ten test images, one per class: all five layers as machine code under
-   gemm_reuse, gemm_reuse_sw (vs lenet.quant.int_forward) and gemm_fused
-   (vs explore.fused.int_forward_fused); logits must match exactly.
+2. INT2 only: over all 10,000 images, the operand values of every 2-bit layer
+   are checked to be binary activations {0,1} and ternary weights {-1,0,1}, and
+   the popcount formulation popcount(a & w_pos) - popcount(a & w_neg) (as
+   A @ [B == 1] - A @ [B == -1]) must reproduce the reference logits exactly.
+3. Ten test images, one per class: all five layers as machine code under every
+   mode in rvsim.kernels.EXTENSIONS (non-fused modes vs lenet.quant.int_forward,
+   fused modes vs explore.fused.int_forward_fused); logits must match exactly.
 Writes explore/results/fused_validation.json.
   python -m explore.validate_fused
 """
@@ -15,7 +19,7 @@ import numpy as np
 from lenet.data import load_mnist
 from lenet.quant import int_forward
 from rvsim.kernels import run_matmul, EXTENSIONS
-from explore.fused import int_forward_fused, export_fused
+from explore.fused import int_forward_fused, export_fused, requantize
 
 ROOT = Path(__file__).resolve().parents[1]
 CFGS = ('int8', 'int4', 'int2')
@@ -23,6 +27,27 @@ CFGS = ('int8', 'int4', 'int2')
 
 def predictions(fn, x, bs=500):
     return np.concatenate([fn(x[i:i + bs]).argmax(1) for i in range(0, len(x), bs)])
+
+
+def ternary_check(E, F, x, bs=500):
+    """Value ranges of the 2-bit layers and the exact popcount reference (full set)."""
+    seen = {e['name']: set() for e in E if e['bits'] == 2}
+
+    def popcount_mm(A, B, bits, name, rq, fmap):
+        if bits == 2:
+            seen[name] |= set(np.unique(A).tolist())
+            acc = A @ (B == 1).astype(np.int64) - A @ (B == -1).astype(np.int64)
+        else:
+            acc = A @ B
+        return acc if rq is None else requantize(acc, rq)
+
+    same = all(np.array_equal(int_forward_fused(E, x[i:i + bs], F, matmul=popcount_mm),
+                              int_forward_fused(E, x[i:i + bs], F))
+               for i in range(0, len(x), bs))
+    return dict(images=len(x), exact_logits=bool(same),
+                activation_values={n: sorted(v) for n, v in seen.items()},
+                weight_values={e['name']: sorted(np.unique(e['B']).tolist())
+                               for e in E if e['bits'] == 2})
 
 
 def main():
@@ -42,13 +67,16 @@ def main():
                                nonzero_bias_q=int(np.count_nonzero(f['bias'])), outputs=len(f['bias']))
                           for e, f in zip(E, F)],
                  e2e={})
-        for mode in EXTENSIONS:
-            fused = mode == 'gemm_fused'
+        if cfg == 'int2':
+            r['ternary_check'] = ternary_check(E, F, x)
+        for mode, ext in EXTENSIONS.items():
+            fused = ext.get('fused', False)
             ok = 0
             for i in images:
                 xi = x[i:i + 1]
                 if fused:
-                    mm = lambda A, B, bits, name, rq: run_matmul(A, B, mode, bits, requant=rq)[0]
+                    mm = lambda A, B, bits, name, rq, fmap: run_matmul(
+                        A, B, mode, bits, requant=rq, fmap=fmap if ext.get('implicit') else None)[0]
                     out, ref = int_forward_fused(E, xi, F, matmul=mm), int_forward_fused(E, xi, F)
                 else:
                     mm = lambda A, B, bits, name: run_matmul(A, B, mode, bits)[0].astype(np.int64)

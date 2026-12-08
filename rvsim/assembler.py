@@ -19,7 +19,9 @@ ST_OPS = {'sb': 0, 'sh': 1, 'sw': 2}
 BR_OPS = {'beq': 0, 'bne': 1, 'blt': 4, 'bge': 5, 'bltu': 6, 'bgeu': 7}
 DOT_OPS = {'dot.h': 0, 'dot.b': 1, 'dot.n': 2, 'dot.c': 3,
            'dotu.h': 4, 'dotu.b': 5, 'dotu.n': 6, 'dotu.c': 7}
-CAL_OPS = {'gemm.cal': 0, 'gemm.cal.ra': 1, 'gemm.cal.rb': 2, 'gemm.cal.rab': 3}  # funct3 = reuse A/B
+# funct3 bit0/bit1 = reuse A/B tile, bit2 = A from the GEMM_FMAP feature map (implicit im2col)
+CAL_OPS = {'gemm.cal': 0, 'gemm.cal.ra': 1, 'gemm.cal.rb': 2, 'gemm.cal.rab': 3,
+           'gemm.cal.f': 4, 'gemm.cal.frb': 6}
 CUSTOM = 0x77
 
 
@@ -185,6 +187,8 @@ def _encode(mn, ops, pc, labels):
         return [enc_r(2, 0, _reg(ops[0]), 0, 0, CUSTOM)]
     if mn == 'gemm.qset':
         return [enc_r(4, 0, _reg(ops[0]), 0, 0, CUSTOM)]
+    if mn == 'gemm.fmap':
+        return [enc_r(6, 0, _reg(ops[0]), 0, 0, CUSTOM)]
     if mn == 'gemm.wbq':
         return [enc_r(5, _reg(ops[1]), _reg(ops[0]), 0, 0, CUSTOM)]
     if mn in DOT_OPS:

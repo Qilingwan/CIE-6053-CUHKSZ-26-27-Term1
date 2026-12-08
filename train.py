@@ -5,21 +5,20 @@ saves a checkpoint, and continues where it stopped next time.
 
   python train.py fp32 --epochs 4
   python train.py qat --cfg int4 --epochs 2
+  python train.py fp32 --epochs 4 --dataset fashion   # outputs under checkpoints/fashion/
 """
 import argparse, os, pickle, time, json
 import numpy as np
-from lenet.data import load_mnist
+from lenet.data import load_mnist, artifact_dirs, DATASETS
 from lenet.model import init_params, forward, backward, softmax_ce, Adam, accuracy
 from lenet.quant import CONFIGS, calibrate, weight_scales
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checkpoints')
-
-
-def run(mode, cfg, epochs, lr, budget, bs=64, seed=0):
+def run(mode, cfg, epochs, lr, budget, bs=64, seed=0, dataset='mnist'):
+    OUT = artifact_dirs(dataset)[0]
     os.makedirs(OUT, exist_ok=True)
     tag = 'fp32' if mode == 'fp32' else f'qat_{cfg}'
     ck = os.path.join(OUT, tag + '.pkl')
-    xtr, ytr, xte, yte = load_mnist()
+    xtr, ytr, xte, yte = load_mnist(dataset)
     xcal = xtr[:2000]
     if os.path.exists(ck):
         S = pickle.load(open(ck, 'rb'))
@@ -77,6 +76,7 @@ if __name__ == '__main__':
     ap.add_argument('--epochs', type=int, default=4)
     ap.add_argument('--lr', type=float, default=None)
     ap.add_argument('--budget', type=float, default=1e9, help='seconds per invocation')
+    ap.add_argument('--dataset', default='mnist', choices=list(DATASETS))
     a = ap.parse_args()
     lr = a.lr or (1e-3 if a.mode == 'fp32' else 2e-4)
-    run(a.mode, a.cfg, a.epochs, lr, a.budget)
+    run(a.mode, a.cfg, a.epochs, lr, a.budget, dataset=a.dataset)

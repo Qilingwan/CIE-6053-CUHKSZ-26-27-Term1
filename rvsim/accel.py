@@ -22,9 +22,32 @@ data actually use the bandwidth saved by packing.
 type | 16 selects a 1x16 array, and requires the blocked-layout flag (8).
 GEMM_SET therefore selects both layout and geometry on the same accelerator.
 All geometries retain 16 MACs/step; area and clock equivalence are not assumed.
+
+Exploratory extensions (blocked layout only; unused by the original modes):
+
+type | 32 = SUBWORD lanes: each PE splits its 8-bit multiplier into
+  lanes = max(1, 8 // bits) narrow multipliers, so one PE step consumes
+  `lanes` consecutive k values (INT4: 2, INT2: 4). PE cycles = ceil(K / lanes).
+
+GEMM_CAL funct3 = operand reuse (gemm.cal / .ra / .rb / .rab):
+  bit0 = reuse the A tile, bit1 = reuse the B tile held in the local tile
+  buffer from the previous GEMM_CAL. A reused tile is neither read from memory
+  nor counted as traffic. Each operand buffer holds one tile of at most
+  `tile_buf_bytes`; larger tiles are not retained, and GEMM_SET clears both.
+
+  funct7=4  GEMM_QSET rs1 = address of a requantization block, read once per
+            layer: int32 M0, int32 shift, int32 qmax, then N int32 biases
+            (one per padded output column, BIAS_FRAC_BITS fractional bits in
+            accumulator units).
+  funct7=5  GEMM_WBQ  rs1 = write-back address, rs2 = first column index j0.
+            Fused requantize + ReLU with F = BIAS_FRAC_BITS, s = shift + F:
+              q = clip((((acc << F) + bias[j]) * M0 + 2^(s-1)) >> s, 0, qmax)
+            stored as one byte per element (row stride N bytes). Hardware per
+            element: a 40-bit adder, a 40x32 multiplier, shifter and clamp.
 """
 from .rv32 import MASK, sx
 
+BIAS_FRAC_BITS = 8   # fractional bits of GEMM_QSET biases (finer than one accumulator unit)
 TYPE_BITS = {0: 32, 1: 16, 2: 8, 3: 4, 4: 2}
 DOT_BITS = {0: 16, 1: 8, 2: 4, 3: 2}
 
@@ -35,6 +58,8 @@ DEFAULT_ACCEL_CYCLES = dict(
     pe_mac=1,         # one 4x4 outer-product step; overlapped with loads
     wb_overhead=1,
     dot=1,
+    tile_buf_bytes=2048,  # capacity of each local operand tile buffer (reuse)
+    requant=1,            # GEMM_WBQ multiply/shift/clamp stage
 )
 
 
@@ -56,6 +81,9 @@ class AIAccel:
         self.bits = 8
         self.blocked = False
         self.tile_rows = self.tile_cols = 4
+        self.lanes = 1
+        self.held = {'A': None, 'B': None}   # unpacked tiles kept for reuse
+        self.rq = None                       # (M0, shift, qmax, biases)
         self.out = [[0] * 4 for _ in range(4)]
         self.n_mac = 0
 
@@ -66,17 +94,26 @@ class AIAccel:
         raw = cpu.mem.read(addr, nbytes)
         return unpack(raw, bits, 4), -(-nbytes // self.cyc['bus_bytes'])
 
-    def _cal_blocked(self, cpu, a, b):
-        c, bits, K = self.cyc, self.bits, self.K
-        rows, cols = self.tile_rows, self.tile_cols
-        na = (K * rows * bits + 7) // 8
-        nb = (K * cols * bits + 7) // 8
-        raw_a, raw_b = cpu.mem.read(a, na), cpu.mem.read(b, nb)
-        bursts = -(-na // c['bus_bytes']) + -(-nb // c['bus_bytes'])
-        cpu.st.mem_rd_bytes += na + nb
+    def _tile(self, cpu, name, addr, count, reuse):
+        """Unpacked operand tile and its bus bursts (0 when reused from the buffer)."""
+        if reuse:
+            if self.held[name] is None:
+                raise RuntimeError(f'GEMM_CAL reuses tile {name} that is not held')
+            return self.held[name], 0
+        n = (count * self.bits + 7) // 8
+        cpu.st.mem_rd_bytes += n
+        bursts = -(-n // self.cyc['bus_bytes'])
         cpu.st.mem_rd_ops += bursts
-        A = unpack(raw_a, bits, rows * K)
-        B = unpack(raw_b, bits, cols * K)
+        vals = unpack(cpu.mem.read(addr, n), self.bits, count)
+        self.held[name] = vals if n <= self.cyc['tile_buf_bytes'] else None
+        return vals, bursts
+
+    def _cal_blocked(self, cpu, a, b, f3):
+        c, K = self.cyc, self.K
+        rows, cols = self.tile_rows, self.tile_cols
+        A, ba = self._tile(cpu, 'A', a, rows * K, f3 & 1)
+        B, bb = self._tile(cpu, 'B', b, cols * K, f3 & 2)
+        bursts = ba + bb
         acc = [[0] * cols for _ in range(rows)]
         for k in range(K):
             av, bv = A[rows * k:rows * k + rows], B[cols * k:cols * k + cols]
@@ -87,26 +124,34 @@ class AIAccel:
         self.out = acc
         self.n_mac += 16 * K
         # loads stream into a small tile buffer, overlapped with the PE array
-        return None, c['cal_overhead'] + max(bursts, K * c['pe_mac']), 'gemm_cal'
+        pe_steps = -(-K // self.lanes)
+        return None, c['cal_overhead'] + max(bursts, pe_steps * c['pe_mac']), 'gemm_cal'
+
+    def _tile_values(self):
+        return [(i, j, v) for i, row in enumerate(self.out) for j, v in enumerate(row)]
 
     def execute(self, cpu, f7, f3, a, b, rd_old):
         c = self.cyc
         if f7 == 0:  # GEMM_SET
             self.M, self.N = a >> 16, a & 0xFFFF
             t, self.K = b >> 16, b & 0xFFFF
-            if t & ~31 or (t & 7) not in TYPE_BITS:
+            if t & ~63 or (t & 7) not in TYPE_BITS:
                 raise ValueError('Unsupported GEMM type')
-            if t & 16 and not t & 8:
-                raise ValueError('1x16 GEMM requires blocked layout')
+            if t & 48 and not t & 8:
+                raise ValueError('1x16 and subword GEMM require blocked layout')
             self.bits = TYPE_BITS[t & 7]
             self.blocked = bool(t & 8)
             self.tile_rows, self.tile_cols = (1, 16) if t & 16 else (4, 4)
+            self.lanes = max(1, 8 // self.bits) if t & 32 else 1
+            self.held = {'A': None, 'B': None}
             self.out = [[0] * self.tile_cols for _ in range(self.tile_rows)]
             return None, c['set'], 'gemm_set'
         if f7 == 1:  # GEMM_CAL
             bits = self.bits
             if self.blocked:
-                return self._cal_blocked(cpu, a, b)
+                return self._cal_blocked(cpu, a, b, f3)
+            if f3:
+                raise ValueError('Operand reuse requires blocked layout')
             rowA = self.M * bits // 8
             rowB = self.N * bits // 8
             acc = [[0] * 4 for _ in range(4)]
@@ -130,6 +175,32 @@ class AIAccel:
             cpu.st.mem_wr_bytes += 64
             cpu.st.mem_wr_ops += 16
             return None, c['wb_overhead'] + -(-64 // c['bus_bytes']), 'gemm_wb'
+        if f7 == 4:  # GEMM_QSET
+            n = 12 + 4 * self.N
+            raw = cpu.mem.read(a, n)
+            words = [int.from_bytes(raw[i:i + 4], 'little', signed=True) for i in range(0, n, 4)]
+            m0, shift, qmax = words[:3]
+            if not (0 < m0 < 1 << 31 and 0 < shift < 63 and 0 < qmax < 128):
+                raise ValueError('Invalid requantization parameters')
+            self.rq = (m0, shift, qmax, words[3:])
+            bursts = -(-n // c['bus_bytes'])
+            cpu.st.mem_rd_bytes += n
+            cpu.st.mem_rd_ops += bursts
+            return None, c['set'] + bursts, 'gemm_qset'
+        if f7 == 5:  # GEMM_WBQ
+            if self.rq is None:
+                raise RuntimeError('GEMM_WBQ before GEMM_QSET')
+            m0, shift, qmax, bias = self.rq
+            for i, j, v in self._tile_values():
+                s = shift + BIAS_FRAC_BITS
+                acc = (sx(v, 32) << BIAS_FRAC_BITS) + bias[b + j]
+                q = min(max((acc * m0 + (1 << (s - 1))) >> s, 0), qmax)
+                cpu.mem.store(a + i * self.N + j, 1, q)
+            n = self.tile_rows * self.tile_cols
+            beats = -(-n // c['bus_bytes'])
+            cpu.st.mem_wr_bytes += n
+            cpu.st.mem_wr_ops += beats
+            return None, c['wb_overhead'] + c['requant'] + beats, 'gemm_wbq'
         if f7 == 3:  # DOT
             bits = DOT_BITS[f3 & 3]
             signed = not (f3 & 4)

@@ -19,6 +19,7 @@ ST_OPS = {'sb': 0, 'sh': 1, 'sw': 2}
 BR_OPS = {'beq': 0, 'bne': 1, 'blt': 4, 'bge': 5, 'bltu': 6, 'bgeu': 7}
 DOT_OPS = {'dot.h': 0, 'dot.b': 1, 'dot.n': 2, 'dot.c': 3,
            'dotu.h': 4, 'dotu.b': 5, 'dotu.n': 6, 'dotu.c': 7}
+CAL_OPS = {'gemm.cal': 0, 'gemm.cal.ra': 1, 'gemm.cal.rb': 2, 'gemm.cal.rab': 3}  # funct3 = reuse A/B
 CUSTOM = 0x77
 
 
@@ -178,10 +179,14 @@ def _encode(mn, ops, pc, labels):
     # ---- custom AI instructions ----
     if mn == 'gemm.set':
         return [enc_r(0, _reg(ops[1]), _reg(ops[0]), 0, 0, CUSTOM)]
-    if mn == 'gemm.cal':
-        return [enc_r(1, _reg(ops[1]), _reg(ops[0]), 0, 0, CUSTOM)]
+    if mn in CAL_OPS:
+        return [enc_r(1, _reg(ops[1]), _reg(ops[0]), CAL_OPS[mn], 0, CUSTOM)]
     if mn == 'gemm.wb':
         return [enc_r(2, 0, _reg(ops[0]), 0, 0, CUSTOM)]
+    if mn == 'gemm.qset':
+        return [enc_r(4, 0, _reg(ops[0]), 0, 0, CUSTOM)]
+    if mn == 'gemm.wbq':
+        return [enc_r(5, _reg(ops[1]), _reg(ops[0]), 0, 0, CUSTOM)]
     if mn in DOT_OPS:
         return [enc_r(3, _reg(ops[2]), _reg(ops[1]), DOT_OPS[mn], _reg(ops[0]), CUSTOM)]
     raise AsmError(f"unknown mnemonic '{mn}'")

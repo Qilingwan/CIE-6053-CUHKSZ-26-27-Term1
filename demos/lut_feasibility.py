@@ -139,7 +139,9 @@ def lut_cost(M, K, N, config):
 
 class Array1x16(AIAccel):
     """Experimental meaning of blocked GEMM, using the same 16 MAC count."""
-    def _cal_blocked(self, cpu, a, b):
+    def _cal_blocked(self, cpu, a, b, f3):
+        if f3:
+            raise ValueError('The 1x16 demo does not model operand reuse')
         a_bytes = math.ceil(self.K * self.bits / 8)
         b_bytes = self.K * 16 * self.bits // 8
         av = unpack(cpu.mem.read(a, a_bytes), self.bits, self.K)

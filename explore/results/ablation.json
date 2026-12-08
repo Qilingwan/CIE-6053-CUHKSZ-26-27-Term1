@@ -1,0 +1,1623 @@
+{
+ "image": 0,
+ "label": 7,
+ "scalar_opt_cycles": 3208434,
+ "accel_params": {
+  "bus_bytes": 4,
+  "set": 1,
+  "cal_overhead": 2,
+  "pe_mac": 1,
+  "wb_overhead": 1,
+  "dot": 1,
+  "tile_buf_bytes": 2048,
+  "requant": 1
+ },
+ "configs": {
+  "int8": {
+   "gemm_hybrid": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": null,
+      "cycles": 30983,
+      "instret": 3937,
+      "mem_rd_bytes": 78400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 20384,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 3934
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 600,
+      "tileB_bytes": 600,
+      "resident_bytes": null,
+      "cycles": 32715,
+      "instret": 817,
+      "mem_rd_bytes": 120000,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 30200,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 814
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 1600,
+      "tileB_bytes": 1600,
+      "resident_bytes": null,
+      "cycles": 24773,
+      "instret": 205,
+      "mem_rd_bytes": 96000,
+      "mem_wr_bytes": 1920,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 24060,
+       "gemm_wb": 510
+      },
+      "cpu_cycles": 202
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 480,
+      "tileB_bytes": 480,
+      "resident_bytes": null,
+      "cycles": 5588,
+      "instret": 151,
+      "mem_rd_bytes": 20160,
+      "mem_wr_bytes": 1344,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 5082,
+       "gemm_wb": 357
+      },
+      "cpu_cycles": 148
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": null,
+      "cycles": 602,
+      "instret": 43,
+      "mem_rd_bytes": 2016,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 510,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 40
+     }
+    },
+    "total": {
+     "cycles": 94661,
+     "instret": 5153,
+     "mem_rd_bytes": 316576,
+     "mem_wr_bytes": 34944
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.0,
+    "speedup_vs_scalar_opt": 33.9
+   },
+   "gemm_reuse": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 19678,
+      "instret": 2386,
+      "mem_rd_bytes": 39400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 10634,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 2379
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 600,
+      "tileB_bytes": 600,
+      "resident_bytes": 600,
+      "cycles": 18138,
+      "instret": 648,
+      "mem_rd_bytes": 62400,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 15800,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 637
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 1600,
+      "tileB_bytes": 1600,
+      "resident_bytes": 1600,
+      "cycles": 13171,
+      "instret": 205,
+      "mem_rd_bytes": 49600,
+      "mem_wr_bytes": 1920,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 12460,
+       "gemm_wb": 510
+      },
+      "cpu_cycles": 200
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 480,
+      "tileB_bytes": 480,
+      "resident_bytes": 480,
+      "cycles": 3186,
+      "instret": 151,
+      "mem_rd_bytes": 10560,
+      "mem_wr_bytes": 1344,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 2682,
+       "gemm_wb": 357
+      },
+      "cpu_cycles": 146
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 54605,
+     "instret": 3433,
+     "mem_rd_bytes": 163304,
+     "mem_wr_bytes": 34944
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.734,
+    "speedup_vs_scalar_opt": 58.8
+   },
+   "gemm_reuse_sw": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 19678,
+      "instret": 2386,
+      "mem_rd_bytes": 39400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 10634,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 2379
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 600,
+      "tileB_bytes": 600,
+      "resident_bytes": 600,
+      "cycles": 18138,
+      "instret": 648,
+      "mem_rd_bytes": 62400,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 15800,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 637
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 1600,
+      "tileB_bytes": 1600,
+      "resident_bytes": 1600,
+      "cycles": 13171,
+      "instret": 205,
+      "mem_rd_bytes": 49600,
+      "mem_wr_bytes": 1920,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 12460,
+       "gemm_wb": 510
+      },
+      "cpu_cycles": 200
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 480,
+      "tileB_bytes": 480,
+      "resident_bytes": 480,
+      "cycles": 3186,
+      "instret": 151,
+      "mem_rd_bytes": 10560,
+      "mem_wr_bytes": 1344,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 2682,
+       "gemm_wb": 357
+      },
+      "cpu_cycles": 146
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 54605,
+     "instret": 3433,
+     "mem_rd_bytes": 163304,
+     "mem_wr_bytes": 34944
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.734,
+    "speedup_vs_scalar_opt": 58.8
+   },
+   "gemm_fused": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 15380,
+      "instret": 2389,
+      "mem_rd_bytes": 39444,
+      "mem_wr_bytes": 6272,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 12,
+       "gemm_cal": 10634,
+       "gemm_wbq": 2352
+      },
+      "cpu_cycles": 2381
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 8,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 600,
+      "tileB_bytes": 600,
+      "resident_bytes": 600,
+      "cycles": 17060,
+      "instret": 651,
+      "mem_rd_bytes": 62476,
+      "mem_wr_bytes": 1600,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 20,
+       "gemm_cal": 15800,
+       "gemm_wbq": 600
+      },
+      "cpu_cycles": 639
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 8,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 1600,
+      "tileB_bytes": 1600,
+      "resident_bytes": 1600,
+      "cycles": 12966,
+      "instret": 207,
+      "mem_rd_bytes": 50092,
+      "mem_wr_bytes": 480,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 124,
+       "gemm_cal": 12460,
+       "gemm_wbq": 180
+      },
+      "cpu_cycles": 201
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 8,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 480,
+      "tileB_bytes": 480,
+      "resident_bytes": 480,
+      "cycles": 3044,
+      "instret": 153,
+      "mem_rd_bytes": 10908,
+      "mem_wr_bytes": 336,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 88,
+       "gemm_cal": 2682,
+       "gemm_wbq": 126
+      },
+      "cpu_cycles": 147
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 48882,
+     "instret": 3443,
+     "mem_rd_bytes": 164264,
+     "mem_wr_bytes": 8880
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.937,
+    "speedup_vs_scalar_opt": 65.6
+   }
+  },
+  "int4": {
+   "gemm_hybrid": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": null,
+      "cycles": 30983,
+      "instret": 3937,
+      "mem_rd_bytes": 78400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 20384,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 3934
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 300,
+      "tileB_bytes": 300,
+      "resident_bytes": null,
+      "cycles": 17715,
+      "instret": 817,
+      "mem_rd_bytes": 60000,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 15200,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 814
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 200,
+      "tileB_bytes": 3200,
+      "resident_bytes": null,
+      "cycles": 7025,
+      "instret": 75,
+      "mem_rd_bytes": 27200,
+      "mem_wr_bytes": 512,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 6816,
+       "gemm_wb": 136
+      },
+      "cpu_cycles": 72
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 60,
+      "tileB_bytes": 960,
+      "resident_bytes": null,
+      "cycles": 1704,
+      "instret": 62,
+      "mem_rd_bytes": 6120,
+      "mem_wr_bytes": 384,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 1542,
+       "gemm_wb": 102
+      },
+      "cpu_cycles": 59
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": null,
+      "cycles": 602,
+      "instret": 43,
+      "mem_rd_bytes": 2016,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 510,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 40
+     }
+    },
+    "total": {
+     "cycles": 58029,
+     "instret": 4934,
+     "mem_rd_bytes": 173736,
+     "mem_wr_bytes": 32576
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.0,
+    "speedup_vs_scalar_opt": 55.3
+   },
+   "gemm_reuse": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 19678,
+      "instret": 2386,
+      "mem_rd_bytes": 39400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 10634,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 2379
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 300,
+      "tileB_bytes": 300,
+      "resident_bytes": 300,
+      "cycles": 17538,
+      "instret": 648,
+      "mem_rd_bytes": 31200,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 15200,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 637
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 200,
+      "tileB_bytes": 3200,
+      "resident_bytes": 200,
+      "cycles": 6673,
+      "instret": 75,
+      "mem_rd_bytes": 25800,
+      "mem_wr_bytes": 512,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 6466,
+       "gemm_wb": 136
+      },
+      "cpu_cycles": 70
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 60,
+      "tileB_bytes": 960,
+      "resident_bytes": 60,
+      "cycles": 1627,
+      "instret": 62,
+      "mem_rd_bytes": 5820,
+      "mem_wr_bytes": 384,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 1467,
+       "gemm_wb": 102
+      },
+      "cpu_cycles": 57
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 45948,
+     "instret": 3214,
+     "mem_rd_bytes": 103564,
+     "mem_wr_bytes": 32576
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.263,
+    "speedup_vs_scalar_opt": 69.8
+   },
+   "gemm_reuse_sw": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 19678,
+      "instret": 2386,
+      "mem_rd_bytes": 39400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 10634,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 2379
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 300,
+      "tileB_bytes": 300,
+      "resident_bytes": 300,
+      "cycles": 10338,
+      "instret": 648,
+      "mem_rd_bytes": 31200,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 8000,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 637
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 200,
+      "tileB_bytes": 3200,
+      "resident_bytes": 200,
+      "cycles": 6673,
+      "instret": 75,
+      "mem_rd_bytes": 25800,
+      "mem_wr_bytes": 512,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 6466,
+       "gemm_wb": 136
+      },
+      "cpu_cycles": 70
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 4,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 60,
+      "tileB_bytes": 960,
+      "resident_bytes": 60,
+      "cycles": 1627,
+      "instret": 62,
+      "mem_rd_bytes": 5820,
+      "mem_wr_bytes": 384,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 1467,
+       "gemm_wb": 102
+      },
+      "cpu_cycles": 57
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 38748,
+     "instret": 3214,
+     "mem_rd_bytes": 103564,
+     "mem_wr_bytes": 32576
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.498,
+    "speedup_vs_scalar_opt": 82.8
+   },
+   "gemm_fused": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 15380,
+      "instret": 2389,
+      "mem_rd_bytes": 39444,
+      "mem_wr_bytes": 6272,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 12,
+       "gemm_cal": 10634,
+       "gemm_wbq": 2352
+      },
+      "cpu_cycles": 2381
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 4,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 300,
+      "tileB_bytes": 300,
+      "resident_bytes": 300,
+      "cycles": 9260,
+      "instret": 651,
+      "mem_rd_bytes": 31276,
+      "mem_wr_bytes": 1600,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 20,
+       "gemm_cal": 8000,
+       "gemm_wbq": 600
+      },
+      "cpu_cycles": 639
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 4,
+      "fused_writeback": true,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 200,
+      "tileB_bytes": 3200,
+      "resident_bytes": 200,
+      "cycles": 6718,
+      "instret": 77,
+      "mem_rd_bytes": 26324,
+      "mem_wr_bytes": 128,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 132,
+       "gemm_cal": 6466,
+       "gemm_wbq": 48
+      },
+      "cpu_cycles": 71
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 4,
+      "fused_writeback": true,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 60,
+      "tileB_bytes": 960,
+      "resident_bytes": 60,
+      "cycles": 1662,
+      "instret": 64,
+      "mem_rd_bytes": 6216,
+      "mem_wr_bytes": 96,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 100,
+       "gemm_cal": 1467,
+       "gemm_wbq": 36
+      },
+      "cpu_cycles": 58
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 33452,
+     "instret": 3224,
+     "mem_rd_bytes": 104604,
+     "mem_wr_bytes": 8288
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.735,
+    "speedup_vs_scalar_opt": 95.9
+   }
+  },
+  "int2": {
+   "gemm_hybrid": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": null,
+      "cycles": 30983,
+      "instret": 3937,
+      "mem_rd_bytes": 78400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 20384,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 3934
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 150,
+      "tileB_bytes": 150,
+      "resident_bytes": null,
+      "cycles": 17715,
+      "instret": 817,
+      "mem_rd_bytes": 30000,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 15200,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 814
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 100,
+      "tileB_bytes": 1600,
+      "resident_bytes": null,
+      "cycles": 3624,
+      "instret": 74,
+      "mem_rd_bytes": 13600,
+      "mem_wr_bytes": 512,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 3416,
+       "gemm_wb": 136
+      },
+      "cpu_cycles": 71
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 30,
+      "tileB_bytes": 480,
+      "resident_bytes": null,
+      "cycles": 942,
+      "instret": 62,
+      "mem_rd_bytes": 3060,
+      "mem_wr_bytes": 384,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 780,
+       "gemm_wb": 102
+      },
+      "cpu_cycles": 59
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": false,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": null,
+      "cycles": 602,
+      "instret": 43,
+      "mem_rd_bytes": 2016,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 510,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 40
+     }
+    },
+    "total": {
+     "cycles": 53866,
+     "instret": 4933,
+     "mem_rd_bytes": 127076,
+     "mem_wr_bytes": 32576
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.0,
+    "speedup_vs_scalar_opt": 59.6
+   },
+   "gemm_reuse": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 19678,
+      "instret": 2386,
+      "mem_rd_bytes": 39400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 10634,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 2379
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 150,
+      "tileB_bytes": 150,
+      "resident_bytes": 150,
+      "cycles": 17538,
+      "instret": 648,
+      "mem_rd_bytes": 15600,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 15200,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 637
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 1600,
+      "resident_bytes": 100,
+      "cycles": 3447,
+      "instret": 74,
+      "mem_rd_bytes": 12900,
+      "mem_wr_bytes": 512,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 3241,
+       "gemm_wb": 136
+      },
+      "cpu_cycles": 69
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 30,
+      "tileB_bytes": 480,
+      "resident_bytes": 30,
+      "cycles": 900,
+      "instret": 62,
+      "mem_rd_bytes": 2910,
+      "mem_wr_bytes": 384,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 740,
+       "gemm_wb": 102
+      },
+      "cpu_cycles": 57
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 41995,
+     "instret": 3213,
+     "mem_rd_bytes": 72154,
+     "mem_wr_bytes": 32576
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.283,
+    "speedup_vs_scalar_opt": 76.4
+   },
+   "gemm_reuse_sw": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 19678,
+      "instret": 2386,
+      "mem_rd_bytes": 39400,
+      "mem_wr_bytes": 25088,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 10634,
+       "gemm_wb": 6664
+      },
+      "cpu_cycles": 2379
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 150,
+      "tileB_bytes": 150,
+      "resident_bytes": 150,
+      "cycles": 6490,
+      "instret": 648,
+      "mem_rd_bytes": 15600,
+      "mem_wr_bytes": 6400,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 4152,
+       "gemm_wb": 1700
+      },
+      "cpu_cycles": 637
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 1600,
+      "resident_bytes": 100,
+      "cycles": 3447,
+      "instret": 74,
+      "mem_rd_bytes": 12900,
+      "mem_wr_bytes": 512,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 3241,
+       "gemm_wb": 136
+      },
+      "cpu_cycles": 69
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 2,
+      "fused_writeback": false,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 30,
+      "tileB_bytes": 480,
+      "resident_bytes": 30,
+      "cycles": 900,
+      "instret": 62,
+      "mem_rd_bytes": 2910,
+      "mem_wr_bytes": 384,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 740,
+       "gemm_wb": 102
+      },
+      "cpu_cycles": 57
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 30947,
+     "instret": 3213,
+     "mem_rd_bytes": 72154,
+     "mem_wr_bytes": 32576
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 1.741,
+    "speedup_vs_scalar_opt": 103.7
+   },
+   "gemm_fused": {
+    "layers": {
+     "conv1": {
+      "M": 784,
+      "K": 25,
+      "N": 6,
+      "bits": 8,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 100,
+      "resident_bytes": 100,
+      "cycles": 15380,
+      "instret": 2389,
+      "mem_rd_bytes": 39444,
+      "mem_wr_bytes": 6272,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 12,
+       "gemm_cal": 10634,
+       "gemm_wbq": 2352
+      },
+      "cpu_cycles": 2381
+     },
+     "conv2": {
+      "M": 100,
+      "K": 150,
+      "N": 16,
+      "bits": 2,
+      "fused_writeback": true,
+      "geometry": "4x4",
+      "order": "ji",
+      "reuse": true,
+      "tileA_bytes": 150,
+      "tileB_bytes": 150,
+      "resident_bytes": 150,
+      "cycles": 5412,
+      "instret": 651,
+      "mem_rd_bytes": 15676,
+      "mem_wr_bytes": 1600,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 20,
+       "gemm_cal": 4152,
+       "gemm_wbq": 600
+      },
+      "cpu_cycles": 639
+     },
+     "fc1": {
+      "M": 1,
+      "K": 400,
+      "N": 120,
+      "bits": 2,
+      "fused_writeback": true,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 100,
+      "tileB_bytes": 1600,
+      "resident_bytes": 100,
+      "cycles": 3492,
+      "instret": 76,
+      "mem_rd_bytes": 13424,
+      "mem_wr_bytes": 128,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 132,
+       "gemm_cal": 3241,
+       "gemm_wbq": 48
+      },
+      "cpu_cycles": 70
+     },
+     "fc2": {
+      "M": 1,
+      "K": 120,
+      "N": 84,
+      "bits": 2,
+      "fused_writeback": true,
+      "geometry": "1x16",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 30,
+      "tileB_bytes": 480,
+      "resident_bytes": 30,
+      "cycles": 935,
+      "instret": 64,
+      "mem_rd_bytes": 3306,
+      "mem_wr_bytes": 96,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_qset": 100,
+       "gemm_cal": 740,
+       "gemm_wbq": 36
+      },
+      "cpu_cycles": 58
+     },
+     "fc3": {
+      "M": 1,
+      "K": 84,
+      "N": 10,
+      "bits": 8,
+      "fused_writeback": false,
+      "geometry": "4x4",
+      "order": "ij",
+      "reuse": true,
+      "tileA_bytes": 336,
+      "tileB_bytes": 336,
+      "resident_bytes": 336,
+      "cycles": 432,
+      "instret": 43,
+      "mem_rd_bytes": 1344,
+      "mem_wr_bytes": 192,
+      "cycles_by_class": {
+       "gemm_set": 1,
+       "gemm_cal": 342,
+       "gemm_wb": 51
+      },
+      "cpu_cycles": 38
+     }
+    },
+    "total": {
+     "cycles": 25651,
+     "instret": 3223,
+     "mem_rd_bytes": 73194,
+     "mem_wr_bytes": 8288
+    },
+    "pred": 7,
+    "speedup_vs_hybrid": 2.1,
+    "speedup_vs_scalar_opt": 125.1
+   }
+  }
+ },
+ "sweep": {
+  "mode": "gemm_fused",
+  "tile_buf_bytes": [
+   256,
+   512,
+   1024,
+   2048
+  ],
+  "bus_bytes": [
+   4,
+   8,
+   16
+  ],
+  "cycles": {
+   "int8/bus4/buf256": 77608,
+   "int8/bus4/buf512": 75036,
+   "int8/bus4/buf1024": 60484,
+   "int8/bus4/buf2048": 48882,
+   "int8/bus8/buf256": 46560,
+   "int8/bus8/buf512": 46556,
+   "int8/bus8/buf1024": 46404,
+   "int8/bus8/buf2048": 46402,
+   "int8/bus16/buf256": 45942,
+   "int8/bus16/buf512": 45938,
+   "int8/bus16/buf1024": 45786,
+   "int8/bus16/buf2048": 45784,
+   "int4/bus4/buf256": 40974,
+   "int4/bus4/buf512": 33452,
+   "int4/bus4/buf1024": 33452,
+   "int4/bus4/buf2048": 33452,
+   "int4/bus8/buf256": 28158,
+   "int4/bus8/buf512": 27908,
+   "int4/bus8/buf1024": 27908,
+   "int4/bus8/buf2048": 27908,
+   "int4/bus16/buf256": 25496,
+   "int4/bus16/buf512": 25342,
+   "int4/bus16/buf1024": 25342,
+   "int4/bus16/buf2048": 25342,
+   "int2/bus4/buf256": 25821,
+   "int2/bus4/buf512": 25651,
+   "int2/bus4/buf1024": 25651,
+   "int2/bus4/buf2048": 25651,
+   "int2/bus8/buf256": 22229,
+   "int2/bus8/buf512": 22227,
+   "int2/bus8/buf1024": 22227,
+   "int2/bus8/buf2048": 22227,
+   "int2/bus16/buf256": 20655,
+   "int2/bus16/buf512": 20653,
+   "int2/bus16/buf1024": 20653,
+   "int2/bus16/buf2048": 20653
+  }
+ }
+}

@@ -1,0 +1,15 @@
+{
+  "all_groups_10000.json": "73b8252b436fc3e07fc137b8b1410e00a81ecede0e2b82c3f541710ad229c853",
+  "best_fc.png": "8ca9d012fb9ec261188ebf865cc30f7087f2bece344198ee1fd51f36c9947721",
+  "best_reuse.png": "9b476aa3f861d614d6625da51f11fb99a0e873666f1b669c071d08a712ed025e",
+  "fc_sweep.jsonl.gz": "642c8a8a75401d762db33acd7a5c3ece2a973fd8a7e2007d00ef07d1118d204a",
+  "full_10000.json": "a05b2e0518fbc4bf55445183c150018f2af668872f5bb300d2ed6ba0f8b832f6",
+  "full_lut_groups.py": "0d407f24bb01bcc65e5772dc55e04aef387eec7e6ae4fb47d6162dc25e424506",
+  "full_lut_sensitivity.py": "31bda97f24956eee92661652c3ba28a832786d83d0a1c36770e80fc9c5d375cf",
+  "metadata.json": "1729569b2577fbd917e14e761f1caa9f53d5f330970e7895d71e376ea51d982e",
+  "refine_lut_crossings.py": "2b65b6cc986799ec305ea00805511380651bed66d53ef005f5c0239a7e054787",
+  "refined_crossings.json": "a391b8d7ece43ece45841b6180b21dfc8f4c97c11bb2281cdef9516df5ce73b9",
+  "report.html": "ddf45ec95e7fac60cbf4978c61b4941c5294b28f006f58a30814a88e45a97a05",
+  "reuse_sweep.jsonl.gz": "ba7cb7fe702048e81b480c113e978f3168d867c1f23479de51baab2fa1ac54e8",
+  "summary.json": "13aa85d92ad52dd6a0e6b1ee47138a29748de58e0c043334445bc06ee772aa59"
+}

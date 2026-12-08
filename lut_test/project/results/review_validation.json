@@ -1,0 +1,148 @@
+{
+  "scope": "Real report generator in temporary copies; no training, inference, or design sweep executed.",
+  "project_files_unchanged": true,
+  "script_sha256": "32ce2335cf0494b70e22308bec151ad99625f6a1d27cf488c4d15f72c5e3dd0e",
+  "reviewed_source_sha256": {
+    "analyze.py": "8c8f4059560b390a9bafa13241e562bc5a5995cb8f29fc66fd65e78923255ebf",
+    "design_sweep.py": "fd627abb95a3c42431c68fc4a4bdfab5c41eaef340ce556dfab2892db60bc51b",
+    "run_sim.py": "b71536b0cb593325e60c6e58c23d0f18186c3fb5f88603078ae286c3be50c62f"
+  },
+  "cases": [
+    {
+      "case": "baseline",
+      "injection": {},
+      "exit_code": 0,
+      "accepted": true,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/summary.md",
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": false,
+      "error_tail": []
+    },
+    {
+      "case": "changed_checkpoint",
+      "injection": {
+        "before_sha256": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
+        "after_sha256": "05f74a233a1f2d5b16be9178189490a951e18a796a63d64de4f94b8b08944705"
+      },
+      "exit_code": 0,
+      "accepted": true,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/summary.md",
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": false,
+      "error_tail": []
+    },
+    {
+      "case": "changed_dataset",
+      "injection": {
+        "before_sha256": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+        "after_sha256": "5bdd9a7b3efb26776d727495f31acbaaa86a9a13597e15f232d3b24a9c39ea52"
+      },
+      "exit_code": 0,
+      "accepted": true,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/summary.md",
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": false,
+      "error_tail": []
+    },
+    {
+      "case": "changed_validation_script",
+      "injection": {
+        "before_sha256": "f43ccdbb830f150ffbfea200237aaeceea9c88efc1a6352265aab0047cfd8595",
+        "after_sha256": "eca46329fd76b1c9c01a89f280baafaf6817f04134edbcb352bb8374fb305eed"
+      },
+      "exit_code": 0,
+      "accepted": true,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/summary.md",
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": false,
+      "error_tail": []
+    },
+    {
+      "case": "invalid_sim_signature",
+      "injection": {},
+      "exit_code": 0,
+      "accepted": true,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/summary.md",
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": false,
+      "error_tail": []
+    },
+    {
+      "case": "inconsistent_sweep",
+      "injection": {
+        "sim_cycles": 58029,
+        "sweep_cycles": 68029
+      },
+      "exit_code": 0,
+      "accepted": true,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/summary.md",
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": false,
+      "error_tail": [],
+      "inconsistent_sweep_appears_in_report": true,
+      "original_sim_cycles_appear_in_report": true
+    },
+    {
+      "case": "stale_validation_source",
+      "injection": {},
+      "exit_code": 1,
+      "accepted": false,
+      "inference_attempted": false,
+      "changed_outputs": [
+        "results/figs/fig1_accuracy.png",
+        "results/figs/fig2_cycles_memory.png",
+        "results/figs/fig3_layer_breakdown.png",
+        "results/figs/fig4_roofline.png",
+        "results/figs/fig5_bus_sweep.png"
+      ],
+      "retained_old_summary": true,
+      "error_tail": [
+        "  File \"C:\\Users\\10924\\AppData\\Local\\Temp\\final_project_review_nwqc09tz\\analyze.py\", line 222, in <module>",
+        "    raise RuntimeError('Full-set validation is stale; rerun tests/validate_hybrid.py')",
+        "RuntimeError: Full-set validation is stale; rerun tests/validate_hybrid.py"
+      ]
+    }
+  ]
+}

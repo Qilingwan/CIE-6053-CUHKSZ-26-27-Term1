@@ -1,0 +1,18 @@
+References
+时间格式：YYYY-MM-DD HH:MM:SS（UTC+08:00）。现有三条历史记录的原始时分秒未保存，以下时间为整理时间；后续追加使用实际改动时间。
+后续记录按“改动时间、改动内容、参考文件”三项追加至文件末尾，保留已有记录。
+“参考文件”仅记录参考论文的标题、年份及链接；无直接参考论文时注明，不列代码或实验文件。
+
+改动时间：2026-12-05 20:45:26
+改动内容：接入 1×16 混合 GEMM，优化 INT4/INT2 全连接层，完成数值与周期验证。
+参考文件：未确认直接参考的特定论文；依据项目矩阵形状与实验结果设计。
+
+改动时间：2026-12-05 20:45:26
+改动内容：补齐实验版本校验、扫描结果一致性检查、准确率来源记录及报告写出保护。
+参考文件：无直接参考论文；依据代码审查与故障注入测试修复。
+
+改动时间：2026-12-05 20:45:26
+改动内容：补充 LUT 相关工作文献记录（背景参考）。
+参考文件：
+  T-MAC: CPU Renaissance via Table Lookup for Low-Bit LLM Deployment on Edge（2024），https://arxiv.org/abs/2407.00088
+  LUT-GEMM: Quantized Matrix Multiplication based on LUTs for Efficient Inference in Large-Scale Generative Language Models（ICLR 2024），https://proceedings.iclr.cc/paper_files/paper/2024/hash/a4f98ce85f440ee269b0df57b4368719-Abstract-Conference.html

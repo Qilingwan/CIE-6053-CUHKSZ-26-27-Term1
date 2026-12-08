@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>RISC-V LUT 指令接入与测试</title><style>body{max-width:1080px;margin:36px auto;padding:0 24px;font:16px/1.7 system-ui;color:#183047}table{border-collapse:collapse;width:100%;font-size:14px;margin:20px 0}td,th{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#edf3f8}pre{background:#edf3f8;padding:16px;overflow:auto}img{max-width:100%}.note{background:#fff5d9;padding:16px}</style>
+<h1>RISC-V LUT 指令接入与完整测试</h1>
+<section id="all-schemes-summary"><h2>结果总览：单层与两层 LUT</h2><p><strong>本报告包含 FC1 和 FC2 均使用 LUT 的完整验证结果。</strong>下表最后一列为双层方案。单位为五层矩阵计算模拟周期，包含 CPU 调用开销。</p><table><thead><tr><th>位宽</th><th>混合 GEMM 基线</th><th>仅 FC1 使用 LUT</th><th>仅 FC2 使用 LUT</th><th>FC1 和 FC2 两层均使用 LUT</th></tr></thead><tbody><tr><td>INT4</td><td>58,029</td><td>57,326</td><td>57,758</td><td>57,055</td></tr><tr><td>INT2</td><td>53,866</td><td>53,696</td><td>53,758</td><td>53,588</td></tr></tbody></table><p><a href="#both-layers-validation">查看两层均使用 LUT 的独立全量验证</a> · <a href="#single-layer-validation">查看单层对照与路由记录</a></p></section>
+<p>已实现描述符驱动协处理器，并仅在 FC1/FC2 显式选择 LUT；其他层继续使用原有混合 GEMM。执行环境为 aichip、NumPy 2.1.3。</p>
+<p class="note">以下为指令级模拟器的时序模型结果。CPU 执行真实编码的自定义指令，设备实际读取模拟内存、建表、按索引查表并写回。内部多端口、独立建表器和流水线时长仍是架构假设，尚无 RTL、物理面积、功耗及频率验证。</p>
+<h2>1. 指令与固定配置</h2>
+<p>新增 custom-3 opcode 0x77、funct7=4 的 lut.run rs1。rs1 指向 40 字节描述符，包含版本、K、N、位宽和三个数据地址。CPU 阻塞至完成，但设备内部建表、权重读取与计算可重叠。仅支持 M=1、N≤128。</p>
+<table><thead><tr><th>配置</th><th>分组 g</th><th>查表/累加通道</th><th>建表通道</th><th>表/权重缓冲</th><th>总线</th></tr></thead><tbody><tr><td>INT4</td><td>8</td><td>16</td><td>4</td><td>各两份</td><td>4 B/cycle</td></tr><tr><td>INT2</td><td>4</td><td>16</td><td>1</td><td>各两份</td><td>4 B/cycle</td></tr></tbody></table>
+<p>CPU 发出的程序：</p><pre>li t0, 32768
+lut.run t0
+ecall
+</pre><p>机器码（小端字节）：<code>b7820000938202007780020873000000</code></p>
+<h2>2. 核心周期与机器码开销</h2>
+<table><thead><tr><th>配置</th><th>层</th><th>混合 GEMM</th><th>LUT 核心</th><th>LUT 指令程序总计</th><th>CPU 指令数</th><th>读 B</th><th>写 B</th><th>逻辑存储 B</th></tr></thead><tbody><tr><td>int4</td><td>fc1</td><td>7025</td><td>6308</td><td>6322</td><td>4</td><td>24240</td><td>480</td><td>1956</td></tr><tr><td>int4</td><td>fc2</td><td>1704</td><td>1419</td><td>1433</td><td>4</td><td>5140</td><td>336</td><td>1524</td></tr><tr><td>int2</td><td>fc1</td><td>3624</td><td>3440</td><td>3454</td><td>4</td><td>12140</td><td>480</td><td>753</td></tr><tr><td>int2</td><td>fc2</td><td>942</td><td>820</td><td>834</td><td>4</td><td>2590</td><td>336</td><td>537</td></tr></tbody></table>
+<p>每层在核心周期之外增加 14 周期：40 字节描述符读取 10 周期、RUN 启动 1 周期、CPU 地址加载两条指令 2 周期和 ecall 1 周期。设备不调用分析模型函数；测试脚本独立比较两者核心周期。固定描述符在 RAM 中预置并复用，不计每次重建描述符的 CPU 存储指令。宿主机权重预打包、im2col、缩放、偏置、ReLU 和池化仍未计入模拟周期。</p>
+<h2>3. 两层均使用 LUT：五层矩阵计算总周期</h2>
+<table><thead><tr><th>配置</th><th>原混合 GEMM</th><th>FC1 和 FC2 两层均使用 LUT</th><th>周期减少</th><th>准确率</th></tr></thead><tbody><tr><td>int4</td><td>58029</td><td>57055</td><td>1.678%</td><td>98.74%</td></tr><tr><td>int2</td><td>53866</td><td>53588</td><td>0.516%</td><td>96.27%</td></tr></tbody></table>
+<img src="cycles.png" alt="五层矩阵计算周期对比">
+<p>局部 FC 层的收益被其余层分摊，因此整网矩阵部分的提升较小。LUT 使用额外查表端口、建表加法器及缓冲，以上不构成等面积或等功耗胜出的结论。</p>
+<section id="both-layers-validation"><h2>两层均使用 LUT：独立全量机器码验证</h2><p>该实验在每次推理中依次执行 FC1 的 LUT 机器码和 FC2 的 LUT 机器码。INT4、INT2 各验证 10,000 张 MNIST 图片；这不是将两种单层方案的周期相加后估算的结果。</p><table><thead><tr><th>位宽</th><th>FC1 路由 / 全量调用次数</th><th>FC2 路由 / 全量调用次数</th><th>整数输出核对</th><th>五层矩阵总周期</th><th>周期减少</th><th>准确率</th><th>最终 logits</th></tr></thead><tbody><tr><td>INT4</td><td>LUT / 10,000</td><td>LUT / 10,000</td><td>2,040,000</td><td>57,055</td><td>1.678%</td><td>98.74%</td><td>完全一致</td></tr><tr><td>INT2</td><td>LUT / 10,000</td><td>LUT / 10,000</td><td>2,040,000</td><td>53,588</td><td>0.516%</td><td>96.27%</td><td>完全一致</td></tr></tbody></table><p>两个 FC 层按前后依赖顺序执行；重叠仅发生在单个 LUT 层内部。全量阶段其他三层使用 NumPy，另有每个位宽 10 张、覆盖十类的样本对所有五层矩阵乘执行机器码。完整原始记录见 <a href="full_10000.json">双层 LUT 全量验证结果</a>。</p></section>
+<!-- SINGLE_LAYER_VALIDATION_START -->
+<section id="single-layer-validation"><h2>单层与双层：统一对照及路由明细</h2>
+<p>新增两种独立方案：仅 FC1 使用 LUT、仅 FC2 使用 LUT。每种方案、每个位宽都运行了 10,000 张图片；两个 FC 层均逐图执行真实 RV32 机器码，未选择的 FC 使用混合 GEMM，而不是 NumPy 替代。完整测试中卷积和 FC3 使用 NumPy，另以每方案十张、覆盖十类的样本对所有五层执行机器码。</p>
+<table><thead><tr><th>位宽</th><th>方案</th><th>五层矩阵总周期</th><th>较基线周期减少</th><th>准确率</th><th>最终 logits</th></tr></thead><tbody><tr><td>int4</td><td>混合 GEMM 基线</td><td>58029</td><td>0.000%</td><td>98.74%</td><td>原有全量验证</td></tr><tr><td>int4</td><td>仅 FC1 使用 LUT</td><td>57326</td><td>1.211%</td><td>98.74%</td><td>10,000 张独立验证，完全一致</td></tr><tr><td>int4</td><td>仅 FC2 使用 LUT</td><td>57758</td><td>0.467%</td><td>98.74%</td><td>10,000 张独立验证，完全一致</td></tr><tr><td>int4</td><td>FC1 + FC2 均使用 LUT</td><td>57055</td><td>1.678%</td><td>98.74%</td><td>既有 10,000 张验证，完全一致</td></tr><tr><td>int2</td><td>混合 GEMM 基线</td><td>53866</td><td>0.000%</td><td>96.27%</td><td>原有全量验证</td></tr><tr><td>int2</td><td>仅 FC1 使用 LUT</td><td>53696</td><td>0.316%</td><td>96.27%</td><td>10,000 张独立验证，完全一致</td></tr><tr><td>int2</td><td>仅 FC2 使用 LUT</td><td>53758</td><td>0.200%</td><td>96.27%</td><td>10,000 张独立验证，完全一致</td></tr><tr><td>int2</td><td>FC1 + FC2 均使用 LUT</td><td>53588</td><td>0.516%</td><td>96.27%</td><td>既有 10,000 张验证，完全一致</td></tr></tbody></table>
+<p>表中的单层总周期有独立机器码推理验证支持：每方案十张全模拟器样本直接累加五层实际统计值，并与逐图 FC 周期记录核对。它们不是仅从两层共同替换结果相减得到的估计值。</p>
+<table><thead><tr><th>位宽</th><th>LUT 目标层</th><th>FC1 路由 / 次数</th><th>FC2 路由 / 次数</th><th>FC 整数输出核对</th><th>其中 LUT 输出</th><th>全层机器码样本</th></tr></thead><tbody><tr><td>int4</td><td>fc1</td><td>lut / 10,000</td><td>gemm_hybrid / 10,000</td><td>2,040,000</td><td>1,200,000</td><td>10</td></tr><tr><td>int4</td><td>fc2</td><td>gemm_hybrid / 10,000</td><td>lut / 10,000</td><td>2,040,000</td><td>840,000</td><td>10</td></tr><tr><td>int2</td><td>fc1</td><td>lut / 10,000</td><td>gemm_hybrid / 10,000</td><td>2,040,000</td><td>1,200,000</td><td>10</td></tr><tr><td>int2</td><td>fc2</td><td>gemm_hybrid / 10,000</td><td>lut / 10,000</td><td>2,040,000</td><td>840,000</td><td>10</td></tr><tr><td>int4</td><td>FC1 + FC2（两层均用 LUT）</td><td>lut / 10,000</td><td>lut / 10,000</td><td>2,040,000</td><td>2,040,000</td><td>10</td></tr><tr><td>int2</td><td>FC1 + FC2（两层均用 LUT）</td><td>lut / 10,000</td><td>lut / 10,000</td><td>2,040,000</td><td>2,040,000</td><td>10</td></tr></tbody></table>
+<img src="single_layer_savings.png" alt="单层与两层 LUT 的矩阵周期节省">
+<p>固定配置下，两层分别替换都降低模型周期，同时替换的节省可相加。FC1 的贡献更大。这里的双层替换仍是按网络依赖顺序执行两个层；并行重叠发生于单个 LUT 层内部，不能据此宣称两个 FC 层并行计算。</p>
+<p>新增四组方案累计核对 8,160,000 个 FC 整数输出，其中 4,080,000 个来自 LUT；40 次全层机器码推理覆盖十类。所有整数输出及最终 logits 均一致，准确率不变。设备、配置和计时口径与此前两层 LUT 实验一致，仍不是 RTL 或等面积硬件结论。</p>
+<table><thead><tr><th>独立全量运行</th><th>进程耗时 s</th></tr></thead><tbody><tr><td>int4</td><td>598.90</td></tr><tr><td>int2</td><td>519.70</td></tr></tbody></table>
+<p>两个位宽的任务并行运行，上述进程耗时不相加作为墙钟总耗时。</p><pre>conda activate aichip
+Set-Location E:\Projects\codex\6053_project
+python -B tests/test_lut_single_routes.py
+python -B tests/validate_lut_single.py --images 10000 --e2e-images 10</pre>
+<p><a href="single_10000.json">四组单层验证合并原始结果</a> · <a href="single_int4_10000.json">INT4 独立记录</a> · <a href="single_int2_10000.json">INT2 独立记录</a> · <a href="validate_lut_single.py">复现入口</a> · <a href="test_lut_single_routes.py">路由测试</a> · <a href="audit.json">更新后的审计记录</a></p></section><!-- SINGLE_LAYER_VALIDATION_END -->
+<h2>4. 验证范围</h2>
+<table><thead><tr><th>配置</th><th>完整测试图片</th><th>FC 整数输出核对</th><th>完整 logits</th><th>全部矩阵层执行模拟器</th><th>运行耗时 s</th></tr></thead><tbody><tr><td>int4</td><td>10000</td><td>2040000</td><td>True</td><td>10 张，覆盖十类</td><td>212.10</td></tr><tr><td>int2</td><td>10000</td><td>2040000</td><td>True</td><td>10 张，覆盖十类</td><td>189.06</td></tr></tbody></table>
+<p>新增 10 项机器码/设备测试通过，覆盖编码常数、可手算周期、INT2 全部四权重组合、尾部补零、负权重、INT32 回绕原语、非法描述符、RAM 越界和重叠、重复启动及资源依赖。既有 ISA/矩阵乘、混合 GEMM、LUT 数值/成本、缓存和 111 次端到端回归均通过。</p>
+<h2>5. 原有报告与复现</h2><p>由于模拟器源码已变更，已重新运行原有 24 组模拟、混合 GEMM 全量验证、总线扫描、报告生成及故障注入回归。原基线的周期、指令数、访存及准确率与改动前逐项一致，来源校验已恢复通过。早期 LUT 分析报告作为其当时源码下的历史结果保留。</p><pre>conda activate aichip
+Set-Location E:\Projects\codex\6053_project
+python -B tests/test_lut_rvsim.py
+python -B -m demos.run_lut_rvsim --images 10000 --e2e-images 10</pre><p><a href="full_10000.json">完整机器码测试原始结果</a> · <a href="audit.json">结果审计</a> · <a href="lut.py">设备实现副本</a> · <a href="test_lut_rvsim.py">设备测试副本</a> · <a href="run_lut_rvsim.py">验证入口副本</a></p></html>

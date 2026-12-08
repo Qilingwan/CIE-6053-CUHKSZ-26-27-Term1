@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "images": 10000,
+  "batch_size": 64,
+  "numpy": "2.1.3",
+  "source_sha256": {
+    "demos/__init__.py": "cb6f3a98284eb32816c20ae1acc683a3959050db07c033c09a5bf4262b31ffec",
+    "demos/analyze_lut_experiments.py": "12486b4b46a6da9aa48d0224acb35dd6c1a49b2ae5279a38831c7faa04154d42",
+    "demos/lut_feasibility.py": "651e85072b46ac1971b68c19536bfb4a0d9f484c256e909ae9f1a17620bc9b0d",
+    "demos/run_lut_demo.py": "085173a4fb2616b13616a2bad76a171d3919fddb2a7edb4787d8d1b2ee42ac64",
+    "demos/run_lut_experiments.py": "9fa4039af92c1c2ae4125624b3e9a89e41322cf62d89f858f1ccc3a33430bc8b",
+    "lenet/__init__.py": "586300f780f9c392baca607081379e799878cb20f9ef8f79fb231451a7bcfddb",
+    "lenet/data.py": "7a034d29d0e859900b327d5fc88f57381ca47e2a75a39b11a3227bc6cd47315e",
+    "lenet/model.py": "636a3123cd92a76628d2cfca5d13327403d5fcd347152274dee4361baf5f1a3c",
+    "lenet/quant.py": "a7515f14758350a3fe6d0a21ec58d2dfbf8afdf673f6fce720377cd511c163a0",
+    "rvsim/__init__.py": "03393cb220d5ae0cf1b11327430f199f3f9f6a8733e925eb29d89f6fbb487a0b",
+    "rvsim/accel.py": "0a3518d978d39af1c179c5cac30f1c7e0c252aed9cbadfea15d93a9840e9ab4b",
+    "rvsim/assembler.py": "5bb6c4972b67f3c4d970ed38085dbb884fcb9fca873ef9923ac6640893d58745",
+    "rvsim/kernels.py": "b6c765a7ed507bd7823fe0f54edfe8547eb862f92ef58b231a5fc63d01f9d997",
+    "rvsim/rv32.py": "7ff10ca8509aaaddf0d91671596270d2d1a380bc26636ccc128840d566f9d520"
+  },
+  "script_sha256": "0d407f24bb01bcc65e5772dc55e04aef387eec7e6ae4fb47d6162dc25e424506",
+  "dataset_sha256": {
+    "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+    "t10k-labels-idx1-ubyte.gz": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  "configs": {
+    "int4": {
+      "model_sha256": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
+      "images": 10000,
+      "correct": 9874,
+      "accuracy": 0.9874,
+      "exact_logits": true,
+      "checked_integer_outputs": {
+        "conv2/g2": 16000000,
+        "conv2/g4": 16000000,
+        "conv2/g8": 16000000,
+        "fc1/g2": 1200000,
+        "fc1/g4": 1200000,
+        "fc1/g8": 1200000,
+        "fc2/g2": 840000,
+        "fc2/g4": 840000,
+        "fc2/g8": 840000
+      },
+      "elapsed_seconds": 72.21428479999304
+    },
+    "int2": {
+      "model_sha256": "fa669d6e66da93b77d0c44383a3d846ea632e802c23b7490095a2a37960f5316",
+      "images": 10000,
+      "correct": 9627,
+      "accuracy": 0.9627,
+      "exact_logits": true,
+      "checked_integer_outputs": {
+        "conv2/g2": 16000000,
+        "conv2/g4": 16000000,
+        "conv2/g8": 16000000,
+        "fc1/g2": 1200000,
+        "fc1/g4": 1200000,
+        "fc1/g8": 1200000,
+        "fc2/g2": 840000,
+        "fc2/g4": 840000,
+        "fc2/g8": 840000
+      },
+      "elapsed_seconds": 57.62392189982347
+    }
+  },
+  "scope": "Exact batched LUT numerical validation, not cycle measurement; all candidate groups on identical actual layer inputs",
+  "elapsed_seconds": 129.890881099971
+}

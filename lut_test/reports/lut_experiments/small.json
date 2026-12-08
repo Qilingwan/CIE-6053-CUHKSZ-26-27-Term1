@@ -1,0 +1,5798 @@
+{
+  "schema_version": 1,
+  "scope": "batch=1 matmul only; LUT analytical, GEMM instruction simulation",
+  "python": "3.11.18",
+  "numpy": "2.1.3",
+  "seed": 6053,
+  "args": {
+    "images": 10,
+    "cfg": [
+      "int4",
+      "int2"
+    ],
+    "k": [
+      120,
+      400
+    ],
+    "n": [
+      16,
+      64,
+      128
+    ],
+    "group": 4,
+    "groups": [
+      4
+    ],
+    "bus": 4,
+    "ports": 4,
+    "builders": 1,
+    "output_tile": 32,
+    "memory": 65536,
+    "table_policy": "rebuild",
+    "output": "E:\\Projects\\codex\\6053_project\\results\\lut_experiments\\small.json"
+  },
+  "image_indices": [
+    3,
+    2,
+    1,
+    18,
+    4,
+    8,
+    11,
+    0,
+    61,
+    7
+  ],
+  "full_test_set": false,
+  "source_sha256": {
+    "demos/__init__.py": "cb6f3a98284eb32816c20ae1acc683a3959050db07c033c09a5bf4262b31ffec",
+    "demos/analyze_lut_experiments.py": "12486b4b46a6da9aa48d0224acb35dd6c1a49b2ae5279a38831c7faa04154d42",
+    "demos/lut_feasibility.py": "651e85072b46ac1971b68c19536bfb4a0d9f484c256e909ae9f1a17620bc9b0d",
+    "demos/run_lut_demo.py": "085173a4fb2616b13616a2bad76a171d3919fddb2a7edb4787d8d1b2ee42ac64",
+    "demos/run_lut_experiments.py": "9fa4039af92c1c2ae4125624b3e9a89e41322cf62d89f858f1ccc3a33430bc8b",
+    "rvsim/__init__.py": "03393cb220d5ae0cf1b11327430f199f3f9f6a8733e925eb29d89f6fbb487a0b",
+    "rvsim/accel.py": "0a3518d978d39af1c179c5cac30f1c7e0c252aed9cbadfea15d93a9840e9ab4b",
+    "rvsim/assembler.py": "5bb6c4972b67f3c4d970ed38085dbb884fcb9fca873ef9923ac6640893d58745",
+    "rvsim/kernels.py": "b6c765a7ed507bd7823fe0f54edfe8547eb862f92ef58b231a5fc63d01f9d997",
+    "rvsim/rv32.py": "7ff10ca8509aaaddf0d91671596270d2d1a380bc26636ccc128840d566f9d520",
+    "lenet/__init__.py": "586300f780f9c392baca607081379e799878cb20f9ef8f79fb231451a7bcfddb",
+    "lenet/data.py": "7a034d29d0e859900b327d5fc88f57381ca47e2a75a39b11a3227bc6cd47315e",
+    "lenet/model.py": "636a3123cd92a76628d2cfca5d13327403d5fcd347152274dee4361baf5f1a3c",
+    "lenet/quant.py": "a7515f14758350a3fe6d0a21ec58d2dfbf8afdf673f6fce720377cd511c163a0"
+  },
+  "dataset_sha256": {
+    "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+    "t10k-labels-idx1-ubyte.gz": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  "models": {
+    "int4": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
+    "int2": "fa669d6e66da93b77d0c44383a3d846ea632e802c23b7490095a2a37960f5316"
+  },
+  "experiment1": [
+    {
+      "cfg": "int4",
+      "layers": [],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 0,
+      "lut_host_seconds": 0.0,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 58029,
+      "combined_matmul_cycles": 58029,
+      "feasible": true,
+      "speedup": 1.0,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 226000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 114,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 30400,
+            "execution_service_cycles": 121600,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 30400,
+              "build": 60800,
+              "lookup_accumulate": 121600,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 121600,
+              "build": 60800,
+              "transfer": 35800,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 243200,
+            "subset_additions": 41800,
+            "read_bytes": 129200,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 7025
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 37728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 6000,
+            "execution_service_cycles": 24000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 6000,
+              "build": 6400,
+              "lookup_accumulate": 24000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 24000,
+              "build": 6400,
+              "transfer": 6520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 48000,
+            "subset_additions": 4400,
+            "read_bytes": 24800,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 1704
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 8100,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 1260,
+            "execution_service_cycles": 5040,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 1260,
+              "build": 1440,
+              "lookup_accumulate": 5040,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 5040,
+              "build": 1440,
+              "transfer": 1434,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 10080,
+            "subset_additions": 990,
+            "read_bytes": 5220,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int4",
+      "layers": [
+        "fc1"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 1200,
+      "lut_host_seconds": 0.011654600268229842,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 58029,
+      "combined_matmul_cycles": 88732,
+      "feasible": true,
+      "speedup": 0.6539805256277329,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 226000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 114,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 30400,
+            "execution_service_cycles": 121600,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 30400,
+              "build": 60800,
+              "lookup_accumulate": 121600,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 121600,
+              "build": 60800,
+              "transfer": 35800,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 243200,
+            "subset_additions": 41800,
+            "read_bytes": 129200,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 7025
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 37728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 6000,
+            "execution_service_cycles": 24000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 6000,
+              "build": 6400,
+              "lookup_accumulate": 24000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 24000,
+              "build": 6400,
+              "transfer": 6520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 48000,
+            "subset_additions": 4400,
+            "read_bytes": 24800,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 1704
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 8100,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 1260,
+            "execution_service_cycles": 5040,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 1260,
+              "build": 1440,
+              "lookup_accumulate": 5040,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 5040,
+              "build": 1440,
+              "transfer": 1434,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 10080,
+            "subset_additions": 990,
+            "read_bytes": 5220,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int4",
+      "layers": [
+        "fc2"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 840,
+      "lut_host_seconds": 0.003311899723485112,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 58029,
+      "combined_matmul_cycles": 64425,
+      "feasible": true,
+      "speedup": 0.900721769499418,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 226000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 114,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 30400,
+            "execution_service_cycles": 121600,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 30400,
+              "build": 60800,
+              "lookup_accumulate": 121600,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 121600,
+              "build": 60800,
+              "transfer": 35800,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 243200,
+            "subset_additions": 41800,
+            "read_bytes": 129200,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 7025
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 37728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 6000,
+            "execution_service_cycles": 24000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 6000,
+              "build": 6400,
+              "lookup_accumulate": 24000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 24000,
+              "build": 6400,
+              "transfer": 6520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 48000,
+            "subset_additions": 4400,
+            "read_bytes": 24800,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 1704
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 8100,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 1260,
+            "execution_service_cycles": 5040,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 1260,
+              "build": 1440,
+              "lookup_accumulate": 5040,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 5040,
+              "build": 1440,
+              "transfer": 1434,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 10080,
+            "subset_additions": 990,
+            "read_bytes": 5220,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int4",
+      "layers": [
+        "fc1",
+        "fc2"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 2040,
+      "lut_host_seconds": 0.015562699409201741,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 58029,
+      "combined_matmul_cycles": 95128,
+      "feasible": true,
+      "speedup": 0.6100096711798839,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 226000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 114,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 30400,
+            "execution_service_cycles": 121600,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 30400,
+              "build": 60800,
+              "lookup_accumulate": 121600,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 121600,
+              "build": 60800,
+              "transfer": 35800,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 243200,
+            "subset_additions": 41800,
+            "read_bytes": 129200,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 7025
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 37728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 6000,
+            "execution_service_cycles": 24000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 6000,
+              "build": 6400,
+              "lookup_accumulate": 24000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 24000,
+              "build": 6400,
+              "transfer": 6520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 48000,
+            "subset_additions": 4400,
+            "read_bytes": 24800,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 1704
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 8100,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 1260,
+            "execution_service_cycles": 5040,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 1260,
+              "build": 1440,
+              "lookup_accumulate": 5040,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 5040,
+              "build": 1440,
+              "transfer": 1434,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 10080,
+            "subset_additions": 990,
+            "read_bytes": 5220,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int4",
+      "layers": [
+        "conv2"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 16000,
+      "lut_host_seconds": 0.011219099862501025,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 58029,
+      "combined_matmul_cycles": 266314,
+      "feasible": true,
+      "speedup": 0.21789691867494762,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 226000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 114,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 30400,
+            "execution_service_cycles": 121600,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 30400,
+              "build": 60800,
+              "lookup_accumulate": 121600,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 121600,
+              "build": 60800,
+              "transfer": 35800,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 243200,
+            "subset_additions": 41800,
+            "read_bytes": 129200,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 7025
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 37728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 6000,
+            "execution_service_cycles": 24000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 6000,
+              "build": 6400,
+              "lookup_accumulate": 24000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 24000,
+              "build": 6400,
+              "transfer": 6520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 48000,
+            "subset_additions": 4400,
+            "read_bytes": 24800,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 4,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 1704
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 4,
+              "activation_bits": 4,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 8100,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 2,
+            "weight_buffer_bytes": 64,
+            "local_state_bytes": 210,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 1260,
+            "execution_service_cycles": 5040,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 1260,
+              "build": 1440,
+              "lookup_accumulate": 5040,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 5040,
+              "build": 1440,
+              "transfer": 1434,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 10080,
+            "subset_additions": 990,
+            "read_bytes": 5220,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int2",
+      "layers": [],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 0,
+      "lut_host_seconds": 0.0,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 53866,
+      "combined_matmul_cycles": 53866,
+      "feasible": true,
+      "speedup": 1.0,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 150000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 16,
+            "local_state_bytes": 97,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 15200,
+            "execution_service_cycles": 60800,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 15200,
+              "build": 60800,
+              "lookup_accumulate": 60800,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 60800,
+              "build": 60800,
+              "transfer": 20600,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 121600,
+            "subset_additions": 41800,
+            "read_bytes": 64600,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 3624
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 22728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 3000,
+            "execution_service_cycles": 12000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 3000,
+              "build": 6400,
+              "lookup_accumulate": 12000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 12000,
+              "build": 6400,
+              "transfer": 3520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 24000,
+            "subset_additions": 4400,
+            "read_bytes": 12400,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 942
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 4950,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 630,
+            "execution_service_cycles": 2520,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 630,
+              "build": 1440,
+              "lookup_accumulate": 2520,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 2520,
+              "build": 1440,
+              "transfer": 804,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 5040,
+            "subset_additions": 990,
+            "read_bytes": 2610,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int2",
+      "layers": [
+        "fc1"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 1200,
+      "lut_host_seconds": 0.011657799826934934,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 53866,
+      "combined_matmul_cycles": 72970,
+      "feasible": true,
+      "speedup": 0.7381937782650404,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 150000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 16,
+            "local_state_bytes": 97,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 15200,
+            "execution_service_cycles": 60800,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 15200,
+              "build": 60800,
+              "lookup_accumulate": 60800,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 60800,
+              "build": 60800,
+              "transfer": 20600,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 121600,
+            "subset_additions": 41800,
+            "read_bytes": 64600,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 3624
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 22728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 3000,
+            "execution_service_cycles": 12000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 3000,
+              "build": 6400,
+              "lookup_accumulate": 12000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 12000,
+              "build": 6400,
+              "transfer": 3520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 24000,
+            "subset_additions": 4400,
+            "read_bytes": 12400,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 942
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 4950,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 630,
+            "execution_service_cycles": 2520,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 630,
+              "build": 1440,
+              "lookup_accumulate": 2520,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 2520,
+              "build": 1440,
+              "transfer": 804,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 5040,
+            "subset_additions": 990,
+            "read_bytes": 2610,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int2",
+      "layers": [
+        "fc2"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 840,
+      "lut_host_seconds": 0.003490799805149436,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 53866,
+      "combined_matmul_cycles": 57874,
+      "feasible": true,
+      "speedup": 0.9307461036043819,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 150000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 16,
+            "local_state_bytes": 97,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 15200,
+            "execution_service_cycles": 60800,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 15200,
+              "build": 60800,
+              "lookup_accumulate": 60800,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 60800,
+              "build": 60800,
+              "transfer": 20600,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 121600,
+            "subset_additions": 41800,
+            "read_bytes": 64600,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 3624
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 22728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 3000,
+            "execution_service_cycles": 12000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 3000,
+              "build": 6400,
+              "lookup_accumulate": 12000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 12000,
+              "build": 6400,
+              "transfer": 3520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 24000,
+            "subset_additions": 4400,
+            "read_bytes": 12400,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 942
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 4950,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 630,
+            "execution_service_cycles": 2520,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 630,
+              "build": 1440,
+              "lookup_accumulate": 2520,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 2520,
+              "build": 1440,
+              "transfer": 804,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 5040,
+            "subset_additions": 990,
+            "read_bytes": 2610,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int2",
+      "layers": [
+        "fc1",
+        "fc2"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 2040,
+      "lut_host_seconds": 0.014995199861004949,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 53866,
+      "combined_matmul_cycles": 76978,
+      "feasible": true,
+      "speedup": 0.6997583725220192,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 150000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 16,
+            "local_state_bytes": 97,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 15200,
+            "execution_service_cycles": 60800,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 15200,
+              "build": 60800,
+              "lookup_accumulate": 60800,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 60800,
+              "build": 60800,
+              "transfer": 20600,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 121600,
+            "subset_additions": 41800,
+            "read_bytes": 64600,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 3624
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 22728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 3000,
+            "execution_service_cycles": 12000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 3000,
+              "build": 6400,
+              "lookup_accumulate": 12000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 12000,
+              "build": 6400,
+              "transfer": 3520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 24000,
+            "subset_additions": 4400,
+            "read_bytes": 12400,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 942
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 4950,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 630,
+            "execution_service_cycles": 2520,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 630,
+              "build": 1440,
+              "lookup_accumulate": 2520,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 2520,
+              "build": 1440,
+              "transfer": 804,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 5040,
+            "subset_additions": 990,
+            "read_bytes": 2610,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    },
+    {
+      "cfg": "int2",
+      "layers": [
+        "conv2"
+      ],
+      "images": 10,
+      "correct": 10,
+      "sample_accuracy": 1.0,
+      "exact_logits": true,
+      "checked_integer_outputs": 16000,
+      "lut_host_seconds": 0.009638400049880147,
+      "timing_note": "single-run LUT arithmetic only; not steady-state or full inference latency",
+      "baseline_cycles": 53866,
+      "combined_matmul_cycles": 186151,
+      "feasible": true,
+      "speedup": 0.28936723412713333,
+      "layer_details": {
+        "conv1": {
+          "shape": [
+            784,
+            25,
+            6
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 30983,
+            "gemm_hybrid": 30983
+          }
+        },
+        "conv2": {
+          "shape": [
+            100,
+            150,
+            16
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 17715,
+            "gemm_hybrid": 17715
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 150000,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 64,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 16,
+            "local_state_bytes": 97,
+            "table_builds": 3800,
+            "table_build_cycles": 60800,
+            "activation_load_cycles": 3800,
+            "weight_load_cycles": 15200,
+            "execution_service_cycles": 60800,
+            "writeback_cycles": 1600,
+            "control_cycles": 7800,
+            "service_cycles": {
+              "activation_load": 3800,
+              "weight_load": 15200,
+              "build": 60800,
+              "lookup_accumulate": 60800,
+              "writeback": 1600
+            },
+            "timeline_cycles": {
+              "control": 7800,
+              "compute": 60800,
+              "build": 60800,
+              "transfer": 20600,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 121600,
+            "subset_additions": 41800,
+            "read_bytes": 64600,
+            "write_bytes": 6400,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 12773,
+            "gemm_hybrid": 3624
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 22728,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 400,
+            "table_build_cycles": 6400,
+            "activation_load_cycles": 400,
+            "weight_load_cycles": 3000,
+            "execution_service_cycles": 12000,
+            "writeback_cycles": 120,
+            "control_cycles": 808,
+            "service_cycles": {
+              "activation_load": 400,
+              "weight_load": 3000,
+              "build": 6400,
+              "lookup_accumulate": 12000,
+              "writeback": 120
+            },
+            "timeline_cycles": {
+              "control": 808,
+              "compute": 12000,
+              "build": 6400,
+              "transfer": 3520,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 24000,
+            "subset_additions": 4400,
+            "read_bytes": 12400,
+            "write_bytes": 480,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "bits": 2,
+          "baseline": {
+            "gemm_blk": 3068,
+            "gemm_hybrid": 942
+          },
+          "lut": {
+            "feasible": true,
+            "config": {
+              "group": 4,
+              "bus_bytes": 4,
+              "lookup_ports": 4,
+              "accumulator_lanes": 4,
+              "builder_lanes": 1,
+              "overlap": false,
+              "weight_bits": 2,
+              "activation_bits": 2,
+              "output_tile": 32,
+              "local_memory_bytes": 65536,
+              "build_overlap": false,
+              "table_buffers": 1,
+              "table_policy": "rebuild",
+              "scheduled": true
+            },
+            "cycles": 4950,
+            "table_bytes": 16,
+            "table_storage_bytes": 16,
+            "accumulator_bytes": 128,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 32,
+            "local_state_bytes": 177,
+            "table_builds": 90,
+            "table_build_cycles": 1440,
+            "activation_load_cycles": 90,
+            "weight_load_cycles": 630,
+            "execution_service_cycles": 2520,
+            "writeback_cycles": 84,
+            "control_cycles": 186,
+            "service_cycles": {
+              "activation_load": 90,
+              "weight_load": 630,
+              "build": 1440,
+              "lookup_accumulate": 2520,
+              "writeback": 84
+            },
+            "timeline_cycles": {
+              "control": 186,
+              "compute": 2520,
+              "build": 1440,
+              "transfer": 804,
+              "idle": 0
+            },
+            "hidden_service_cycles": 0,
+            "lookup_count": 5040,
+            "subset_additions": 990,
+            "read_bytes": 2610,
+            "write_bytes": 336,
+            "cycle_source": "analytical task schedule, not instruction-level execution",
+            "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+          }
+        },
+        "fc3": {
+          "shape": [
+            1,
+            84,
+            10
+          ],
+          "bits": 8,
+          "baseline": {
+            "gemm_blk": 602,
+            "gemm_hybrid": 602
+          }
+        }
+      }
+    }
+  ],
+  "experiment2": [
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        120,
+        16
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 603,
+        "gemm_hybrid": 304
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 1788,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 114,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 240,
+        "execution_service_cycles": 960,
+        "writeback_cycles": 16,
+        "control_cycles": 62,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 240,
+          "build": 480,
+          "lookup_accumulate": 960,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 62,
+          "compute": 960,
+          "build": 480,
+          "transfer": 286,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 1920,
+        "subset_additions": 330,
+        "read_bytes": 1020,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.17002237136465326
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        120,
+        16
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 603,
+        "gemm_hybrid": 304
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 1788,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 114,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 240,
+        "execution_service_cycles": 960,
+        "writeback_cycles": 16,
+        "control_cycles": 62,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 240,
+          "build": 480,
+          "lookup_accumulate": 960,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 62,
+          "compute": 960,
+          "build": 480,
+          "transfer": 286,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 1920,
+        "subset_additions": 330,
+        "read_bytes": 1020,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.17002237136465326
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        120,
+        64
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 2343,
+        "gemm_hybrid": 1144
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 5498,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 674,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 960,
+        "execution_service_cycles": 3840,
+        "writeback_cycles": 64,
+        "control_cycles": 124,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 960,
+          "build": 480,
+          "lookup_accumulate": 3840,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 124,
+          "compute": 3840,
+          "build": 480,
+          "transfer": 1054,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 7680,
+        "subset_additions": 330,
+        "read_bytes": 3900,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.20807566387777374
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        120,
+        64
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 2343,
+        "gemm_hybrid": 1144
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 6008,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 210,
+        "table_builds": 60,
+        "table_build_cycles": 960,
+        "activation_load_cycles": 60,
+        "weight_load_cycles": 960,
+        "execution_service_cycles": 3840,
+        "writeback_cycles": 64,
+        "control_cycles": 124,
+        "service_cycles": {
+          "activation_load": 60,
+          "weight_load": 960,
+          "build": 960,
+          "lookup_accumulate": 3840,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 124,
+          "compute": 3840,
+          "build": 960,
+          "transfer": 1084,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 7680,
+        "subset_additions": 660,
+        "read_bytes": 3960,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.1904127829560586
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        120,
+        128
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 4663,
+        "gemm_hybrid": 2264
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 10486,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 674,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 1920,
+        "execution_service_cycles": 7680,
+        "writeback_cycles": 128,
+        "control_cycles": 248,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 1920,
+          "build": 480,
+          "lookup_accumulate": 7680,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 248,
+          "compute": 7680,
+          "build": 480,
+          "transfer": 2078,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 15360,
+        "subset_additions": 330,
+        "read_bytes": 7740,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.2159069235170704
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        120,
+        128
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 4663,
+        "gemm_hybrid": 2264
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 12016,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 210,
+        "table_builds": 120,
+        "table_build_cycles": 1920,
+        "activation_load_cycles": 120,
+        "weight_load_cycles": 1920,
+        "execution_service_cycles": 7680,
+        "writeback_cycles": 128,
+        "control_cycles": 248,
+        "service_cycles": {
+          "activation_load": 120,
+          "weight_load": 1920,
+          "build": 1920,
+          "lookup_accumulate": 7680,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 248,
+          "compute": 7680,
+          "build": 1920,
+          "transfer": 2168,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 15360,
+        "subset_additions": 1320,
+        "read_bytes": 7920,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.18841544607190414
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        400,
+        16
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 1723,
+        "gemm_hybrid": 900
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 5918,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 114,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 800,
+        "execution_service_cycles": 3200,
+        "writeback_cycles": 16,
+        "control_cycles": 202,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 800,
+          "build": 1600,
+          "lookup_accumulate": 3200,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 202,
+          "compute": 3200,
+          "build": 1600,
+          "transfer": 916,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 6400,
+        "subset_additions": 1100,
+        "read_bytes": 3400,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.15207840486650895
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        400,
+        16
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 1723,
+        "gemm_hybrid": 900
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 5918,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 114,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 800,
+        "execution_service_cycles": 3200,
+        "writeback_cycles": 16,
+        "control_cycles": 202,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 800,
+          "build": 1600,
+          "lookup_accumulate": 3200,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 202,
+          "compute": 3200,
+          "build": 1600,
+          "transfer": 916,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 6400,
+        "subset_additions": 1100,
+        "read_bytes": 3400,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.15207840486650895
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        400,
+        64
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 6823,
+        "gemm_hybrid": 3525
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 18168,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 1794,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 3200,
+        "execution_service_cycles": 12800,
+        "writeback_cycles": 64,
+        "control_cycles": 404,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 3200,
+          "build": 1600,
+          "lookup_accumulate": 12800,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 404,
+          "compute": 12800,
+          "build": 1600,
+          "transfer": 3364,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 25600,
+        "subset_additions": 1100,
+        "read_bytes": 13000,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.1940224570673712
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        400,
+        64
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 6823,
+        "gemm_hybrid": 3525
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 19868,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 210,
+        "table_builds": 200,
+        "table_build_cycles": 3200,
+        "activation_load_cycles": 200,
+        "weight_load_cycles": 3200,
+        "execution_service_cycles": 12800,
+        "writeback_cycles": 64,
+        "control_cycles": 404,
+        "service_cycles": {
+          "activation_load": 200,
+          "weight_load": 3200,
+          "build": 3200,
+          "lookup_accumulate": 12800,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 404,
+          "compute": 12800,
+          "build": 3200,
+          "transfer": 3464,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 25600,
+        "subset_additions": 2200,
+        "read_bytes": 13200,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.17742097845782162
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        400,
+        128
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 13623,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 34636,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 1794,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 6400,
+        "execution_service_cycles": 25600,
+        "writeback_cycles": 128,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 6400,
+          "build": 1600,
+          "lookup_accumulate": 25600,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 25600,
+          "build": 1600,
+          "transfer": 6628,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 51200,
+        "subset_additions": 1100,
+        "read_bytes": 25800,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.20282365169188127
+    },
+    {
+      "cfg": "int4",
+      "shape": [
+        1,
+        400,
+        128
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 13623,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 39736,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 210,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 6400,
+        "execution_service_cycles": 25600,
+        "writeback_cycles": 128,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 6400,
+          "build": 6400,
+          "lookup_accumulate": 25600,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 25600,
+          "build": 6400,
+          "transfer": 6928,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 51200,
+        "subset_additions": 4400,
+        "read_bytes": 26400,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.17679182605194282
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        120,
+        16
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 603,
+        "gemm_hybrid": 177
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 1188,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 16,
+        "local_state_bytes": 97,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 120,
+        "execution_service_cycles": 480,
+        "writeback_cycles": 16,
+        "control_cycles": 62,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 120,
+          "build": 480,
+          "lookup_accumulate": 480,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 62,
+          "compute": 480,
+          "build": 480,
+          "transfer": 166,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 960,
+        "subset_additions": 330,
+        "read_bytes": 510,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.14898989898989898
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        120,
+        16
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 603,
+        "gemm_hybrid": 177
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 1188,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 16,
+        "local_state_bytes": 97,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 120,
+        "execution_service_cycles": 480,
+        "writeback_cycles": 16,
+        "control_cycles": 62,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 120,
+          "build": 480,
+          "lookup_accumulate": 480,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 62,
+          "compute": 480,
+          "build": 480,
+          "transfer": 166,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 960,
+        "subset_additions": 330,
+        "read_bytes": 510,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.14898989898989898
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        120,
+        64
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 2343,
+        "gemm_hybrid": 636
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 3098,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 641,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 480,
+        "execution_service_cycles": 1920,
+        "writeback_cycles": 64,
+        "control_cycles": 124,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 480,
+          "build": 480,
+          "lookup_accumulate": 1920,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 124,
+          "compute": 1920,
+          "build": 480,
+          "transfer": 574,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 3840,
+        "subset_additions": 330,
+        "read_bytes": 1950,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.20529373789541638
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        120,
+        64
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 2343,
+        "gemm_hybrid": 636
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 3608,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 177,
+        "table_builds": 60,
+        "table_build_cycles": 960,
+        "activation_load_cycles": 60,
+        "weight_load_cycles": 480,
+        "execution_service_cycles": 1920,
+        "writeback_cycles": 64,
+        "control_cycles": 124,
+        "service_cycles": {
+          "activation_load": 60,
+          "weight_load": 480,
+          "build": 960,
+          "lookup_accumulate": 1920,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 124,
+          "compute": 1920,
+          "build": 960,
+          "transfer": 604,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 3840,
+        "subset_additions": 660,
+        "read_bytes": 1980,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.1762749445676275
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        120,
+        128
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 4663,
+        "gemm_hybrid": 1248
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 5686,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 641,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 960,
+        "execution_service_cycles": 3840,
+        "writeback_cycles": 128,
+        "control_cycles": 248,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 960,
+          "build": 480,
+          "lookup_accumulate": 3840,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 248,
+          "compute": 3840,
+          "build": 480,
+          "transfer": 1118,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 7680,
+        "subset_additions": 330,
+        "read_bytes": 3870,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.21948645796693633
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        120,
+        128
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 4663,
+        "gemm_hybrid": 1248
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 7216,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 177,
+        "table_builds": 120,
+        "table_build_cycles": 1920,
+        "activation_load_cycles": 120,
+        "weight_load_cycles": 960,
+        "execution_service_cycles": 3840,
+        "writeback_cycles": 128,
+        "control_cycles": 248,
+        "service_cycles": {
+          "activation_load": 120,
+          "weight_load": 960,
+          "build": 1920,
+          "lookup_accumulate": 3840,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 248,
+          "compute": 3840,
+          "build": 1920,
+          "transfer": 1208,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 7680,
+        "subset_additions": 1320,
+        "read_bytes": 3960,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.1729490022172949
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        400,
+        16
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 1723,
+        "gemm_hybrid": 474
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 3918,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 16,
+        "local_state_bytes": 97,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 400,
+        "execution_service_cycles": 1600,
+        "writeback_cycles": 16,
+        "control_cycles": 202,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 400,
+          "build": 1600,
+          "lookup_accumulate": 1600,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 202,
+          "compute": 1600,
+          "build": 1600,
+          "transfer": 516,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 3200,
+        "subset_additions": 1100,
+        "read_bytes": 1700,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.12098009188361408
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        400,
+        16
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 1723,
+        "gemm_hybrid": 474
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 3918,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 64,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 16,
+        "local_state_bytes": 97,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 400,
+        "execution_service_cycles": 1600,
+        "writeback_cycles": 16,
+        "control_cycles": 202,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 400,
+          "build": 1600,
+          "lookup_accumulate": 1600,
+          "writeback": 16
+        },
+        "timeline_cycles": {
+          "control": 202,
+          "compute": 1600,
+          "build": 1600,
+          "transfer": 516,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 3200,
+        "subset_additions": 1100,
+        "read_bytes": 1700,
+        "write_bytes": 64,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.12098009188361408
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        400,
+        64
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 6823,
+        "gemm_hybrid": 1824
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 10168,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 1761,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 1600,
+        "execution_service_cycles": 6400,
+        "writeback_cycles": 64,
+        "control_cycles": 404,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 1600,
+          "build": 1600,
+          "lookup_accumulate": 6400,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 404,
+          "compute": 6400,
+          "build": 1600,
+          "transfer": 1764,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 12800,
+        "subset_additions": 1100,
+        "read_bytes": 6500,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.17938630999213218
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        400,
+        64
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 6823,
+        "gemm_hybrid": 1824
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 11868,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 177,
+        "table_builds": 200,
+        "table_build_cycles": 3200,
+        "activation_load_cycles": 200,
+        "weight_load_cycles": 1600,
+        "execution_service_cycles": 6400,
+        "writeback_cycles": 64,
+        "control_cycles": 404,
+        "service_cycles": {
+          "activation_load": 200,
+          "weight_load": 1600,
+          "build": 3200,
+          "lookup_accumulate": 6400,
+          "writeback": 64
+        },
+        "timeline_cycles": {
+          "control": 404,
+          "compute": 6400,
+          "build": 3200,
+          "transfer": 1864,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 12800,
+        "subset_additions": 2200,
+        "read_bytes": 6600,
+        "write_bytes": 256,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.15369059656218403
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        400,
+        128
+      ],
+      "group": 4,
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 13623,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 18636,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 1761,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 3200,
+        "execution_service_cycles": 12800,
+        "writeback_cycles": 128,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 3200,
+          "build": 1600,
+          "lookup_accumulate": 12800,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 12800,
+          "build": 1600,
+          "transfer": 3428,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 25600,
+        "subset_additions": 1100,
+        "read_bytes": 12900,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.19446233097231166
+    },
+    {
+      "cfg": "int2",
+      "shape": [
+        1,
+        400,
+        128
+      ],
+      "group": 4,
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 13623,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 23736,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 177,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 3200,
+        "execution_service_cycles": 12800,
+        "writeback_cycles": 128,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 3200,
+          "build": 6400,
+          "lookup_accumulate": 12800,
+          "writeback": 128
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 12800,
+          "build": 6400,
+          "transfer": 3728,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 25600,
+        "subset_additions": 4400,
+        "read_bytes": 13200,
+        "write_bytes": 512,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      },
+      "speedup": 0.15267947421638017
+    }
+  ],
+  "experiment4": [
+    {
+      "cfg": "int4",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "serial",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 32628,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 1794,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 6000,
+        "execution_service_cycles": 24000,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 6000,
+          "build": 1600,
+          "lookup_accumulate": 24000,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 24000,
+          "build": 1600,
+          "transfer": 6220,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 48000,
+        "subset_additions": 1100,
+        "read_bytes": 24200,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 16272,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 1858,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 6000,
+        "execution_service_cycles": 13600,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 6000,
+          "build": 1600,
+          "lookup_accumulate": 13600,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 13600,
+          "build": 1600,
+          "transfer": 264,
+          "idle": 0
+        },
+        "hidden_service_cycles": 5956,
+        "lookup_count": 48000,
+        "subset_additions": 1100,
+        "read_bytes": 24200,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 14589,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 1858,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 6000,
+        "execution_service_cycles": 13600,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 6000,
+          "build": 1600,
+          "lookup_accumulate": 13600,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 13600,
+          "build": 16,
+          "transfer": 165,
+          "idle": 0
+        },
+        "hidden_service_cycles": 7639,
+        "lookup_count": 48000,
+        "subset_additions": 1100,
+        "read_bytes": 24200,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "serial",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 37728,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 210,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 6000,
+        "execution_service_cycles": 24000,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 6000,
+          "build": 6400,
+          "lookup_accumulate": 24000,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 24000,
+          "build": 6400,
+          "transfer": 6520,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 48000,
+        "subset_additions": 4400,
+        "read_bytes": 24800,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 21328,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 274,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 6000,
+        "execution_service_cycles": 13600,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 6000,
+          "build": 6400,
+          "lookup_accumulate": 13600,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 13600,
+          "build": 6400,
+          "transfer": 520,
+          "idle": 0
+        },
+        "hidden_service_cycles": 6000,
+        "lookup_count": 48000,
+        "subset_additions": 4400,
+        "read_bytes": 24800,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 7025
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 14596,
+        "table_bytes": 16,
+        "table_storage_bytes": 32,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 290,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 6000,
+        "execution_service_cycles": 13600,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 6000,
+          "build": 6400,
+          "lookup_accumulate": 13600,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 13600,
+          "build": 64,
+          "transfer": 124,
+          "idle": 0
+        },
+        "hidden_service_cycles": 12732,
+        "lookup_count": 48000,
+        "subset_additions": 4400,
+        "read_bytes": 24800,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "serial",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 1704
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 7080,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 674,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 1260,
+        "execution_service_cycles": 5040,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 1260,
+          "build": 480,
+          "lookup_accumulate": 5040,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 5040,
+          "build": 480,
+          "transfer": 1374,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 10080,
+        "subset_additions": 330,
+        "read_bytes": 5100,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 1704
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 3686,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 738,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 1260,
+        "execution_service_cycles": 2880,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 1260,
+          "build": 480,
+          "lookup_accumulate": 2880,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 2880,
+          "build": 480,
+          "transfer": 140,
+          "idle": 0
+        },
+        "hidden_service_cycles": 1234,
+        "lookup_count": 10080,
+        "subset_additions": 330,
+        "read_bytes": 5100,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 1704
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 3193,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 738,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 1260,
+        "execution_service_cycles": 2880,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 1260,
+          "build": 480,
+          "lookup_accumulate": 2880,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 2880,
+          "build": 16,
+          "transfer": 111,
+          "idle": 0
+        },
+        "hidden_service_cycles": 1727,
+        "lookup_count": 10080,
+        "subset_additions": 330,
+        "read_bytes": 5100,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "serial",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 1704
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 8100,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 210,
+        "table_builds": 90,
+        "table_build_cycles": 1440,
+        "activation_load_cycles": 90,
+        "weight_load_cycles": 1260,
+        "execution_service_cycles": 5040,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 90,
+          "weight_load": 1260,
+          "build": 1440,
+          "lookup_accumulate": 5040,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 5040,
+          "build": 1440,
+          "transfer": 1434,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 10080,
+        "subset_additions": 990,
+        "read_bytes": 5220,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 1704
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 4680,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 274,
+        "table_builds": 90,
+        "table_build_cycles": 1440,
+        "activation_load_cycles": 90,
+        "weight_load_cycles": 1260,
+        "execution_service_cycles": 2880,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 90,
+          "weight_load": 1260,
+          "build": 1440,
+          "lookup_accumulate": 2880,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 2880,
+          "build": 1440,
+          "transfer": 174,
+          "idle": 0
+        },
+        "hidden_service_cycles": 1260,
+        "lookup_count": 10080,
+        "subset_additions": 990,
+        "read_bytes": 5220,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int4",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 1704
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 4,
+          "activation_bits": 4,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 3201,
+        "table_bytes": 16,
+        "table_storage_bytes": 32,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 2,
+        "weight_buffer_bytes": 128,
+        "local_state_bytes": 290,
+        "table_builds": 90,
+        "table_build_cycles": 1440,
+        "activation_load_cycles": 90,
+        "weight_load_cycles": 1260,
+        "execution_service_cycles": 2880,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 90,
+          "weight_load": 1260,
+          "build": 1440,
+          "lookup_accumulate": 2880,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 2880,
+          "build": 48,
+          "transfer": 87,
+          "idle": 0
+        },
+        "hidden_service_cycles": 2739,
+        "lookup_count": 10080,
+        "subset_additions": 990,
+        "read_bytes": 5220,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "serial",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 17628,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 1761,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 3000,
+        "execution_service_cycles": 12000,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 3000,
+          "build": 1600,
+          "lookup_accumulate": 12000,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 12000,
+          "build": 1600,
+          "transfer": 3220,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 24000,
+        "subset_additions": 1100,
+        "read_bytes": 12100,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 9450,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 1793,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 3000,
+        "execution_service_cycles": 6800,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 3000,
+          "build": 1600,
+          "lookup_accumulate": 6800,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 6800,
+          "build": 1600,
+          "transfer": 242,
+          "idle": 0
+        },
+        "hidden_service_cycles": 2978,
+        "lookup_count": 24000,
+        "subset_additions": 1100,
+        "read_bytes": 12100,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 7767,
+        "table_bytes": 16,
+        "table_storage_bytes": 1600,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 1793,
+        "table_builds": 100,
+        "table_build_cycles": 1600,
+        "activation_load_cycles": 100,
+        "weight_load_cycles": 3000,
+        "execution_service_cycles": 6800,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 100,
+          "weight_load": 3000,
+          "build": 1600,
+          "lookup_accumulate": 6800,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 6800,
+          "build": 16,
+          "transfer": 143,
+          "idle": 0
+        },
+        "hidden_service_cycles": 4661,
+        "lookup_count": 24000,
+        "subset_additions": 1100,
+        "read_bytes": 12100,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "serial",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 22728,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 177,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 3000,
+        "execution_service_cycles": 12000,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 3000,
+          "build": 6400,
+          "lookup_accumulate": 12000,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 12000,
+          "build": 6400,
+          "transfer": 3520,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 24000,
+        "subset_additions": 4400,
+        "read_bytes": 12400,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 14528,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 209,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 3000,
+        "execution_service_cycles": 6800,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 3000,
+          "build": 6400,
+          "lookup_accumulate": 6800,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 6800,
+          "build": 6400,
+          "transfer": 520,
+          "idle": 0
+        },
+        "hidden_service_cycles": 3000,
+        "lookup_count": 24000,
+        "subset_additions": 4400,
+        "read_bytes": 12400,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc1",
+      "shape": [
+        1,
+        400,
+        120
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 12773,
+        "gemm_hybrid": 3624
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 8093,
+        "table_bytes": 16,
+        "table_storage_bytes": 32,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 225,
+        "table_builds": 400,
+        "table_build_cycles": 6400,
+        "activation_load_cycles": 400,
+        "weight_load_cycles": 3000,
+        "execution_service_cycles": 6800,
+        "writeback_cycles": 120,
+        "control_cycles": 808,
+        "service_cycles": {
+          "activation_load": 400,
+          "weight_load": 3000,
+          "build": 6400,
+          "lookup_accumulate": 6800,
+          "writeback": 120
+        },
+        "timeline_cycles": {
+          "control": 808,
+          "compute": 6800,
+          "build": 361,
+          "transfer": 124,
+          "idle": 0
+        },
+        "hidden_service_cycles": 9435,
+        "lookup_count": 24000,
+        "subset_additions": 4400,
+        "read_bytes": 12400,
+        "write_bytes": 480,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "serial",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 942
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 3930,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 641,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 630,
+        "execution_service_cycles": 2520,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 630,
+          "build": 480,
+          "lookup_accumulate": 2520,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 2520,
+          "build": 480,
+          "transfer": 744,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 5040,
+        "subset_additions": 330,
+        "read_bytes": 2550,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 942
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 2233,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 673,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 630,
+        "execution_service_cycles": 1440,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 630,
+          "build": 480,
+          "lookup_accumulate": 1440,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 1440,
+          "build": 480,
+          "transfer": 127,
+          "idle": 0
+        },
+        "hidden_service_cycles": 617,
+        "lookup_count": 5040,
+        "subset_additions": 330,
+        "read_bytes": 2550,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "retain",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 942
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "retain",
+          "scheduled": true
+        },
+        "cycles": 1740,
+        "table_bytes": 16,
+        "table_storage_bytes": 480,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 673,
+        "table_builds": 30,
+        "table_build_cycles": 480,
+        "activation_load_cycles": 30,
+        "weight_load_cycles": 630,
+        "execution_service_cycles": 1440,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 30,
+          "weight_load": 630,
+          "build": 480,
+          "lookup_accumulate": 1440,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 1440,
+          "build": 16,
+          "transfer": 98,
+          "idle": 0
+        },
+        "hidden_service_cycles": 1110,
+        "lookup_count": 5040,
+        "subset_additions": 330,
+        "read_bytes": 2550,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "serial",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 942
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": false,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 4950,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 32,
+        "local_state_bytes": 177,
+        "table_builds": 90,
+        "table_build_cycles": 1440,
+        "activation_load_cycles": 90,
+        "weight_load_cycles": 630,
+        "execution_service_cycles": 2520,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 90,
+          "weight_load": 630,
+          "build": 1440,
+          "lookup_accumulate": 2520,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 2520,
+          "build": 1440,
+          "transfer": 804,
+          "idle": 0
+        },
+        "hidden_service_cycles": 0,
+        "lookup_count": 5040,
+        "subset_additions": 990,
+        "read_bytes": 2610,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "weight_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 942
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": false,
+          "table_buffers": 1,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 3240,
+        "table_bytes": 16,
+        "table_storage_bytes": 16,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 209,
+        "table_builds": 90,
+        "table_build_cycles": 1440,
+        "activation_load_cycles": 90,
+        "weight_load_cycles": 630,
+        "execution_service_cycles": 1440,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 90,
+          "weight_load": 630,
+          "build": 1440,
+          "lookup_accumulate": 1440,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 1440,
+          "build": 1440,
+          "transfer": 174,
+          "idle": 0
+        },
+        "hidden_service_cycles": 630,
+        "lookup_count": 5040,
+        "subset_additions": 990,
+        "read_bytes": 2610,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    },
+    {
+      "cfg": "int2",
+      "layer": "fc2",
+      "shape": [
+        1,
+        120,
+        84
+      ],
+      "schedule": "build_overlap",
+      "table_policy": "rebuild",
+      "baseline": {
+        "gemm_blk": 3068,
+        "gemm_hybrid": 942
+      },
+      "cost": {
+        "feasible": true,
+        "config": {
+          "group": 4,
+          "bus_bytes": 4,
+          "lookup_ports": 4,
+          "accumulator_lanes": 4,
+          "builder_lanes": 1,
+          "overlap": true,
+          "weight_bits": 2,
+          "activation_bits": 2,
+          "output_tile": 32,
+          "local_memory_bytes": 65536,
+          "build_overlap": true,
+          "table_buffers": 2,
+          "table_policy": "rebuild",
+          "scheduled": true
+        },
+        "cycles": 1906,
+        "table_bytes": 16,
+        "table_storage_bytes": 32,
+        "accumulator_bytes": 128,
+        "activation_buffer_bytes": 1,
+        "weight_buffer_bytes": 64,
+        "local_state_bytes": 225,
+        "table_builds": 90,
+        "table_build_cycles": 1440,
+        "activation_load_cycles": 90,
+        "weight_load_cycles": 630,
+        "execution_service_cycles": 1440,
+        "writeback_cycles": 84,
+        "control_cycles": 186,
+        "service_cycles": {
+          "activation_load": 90,
+          "weight_load": 630,
+          "build": 1440,
+          "lookup_accumulate": 1440,
+          "writeback": 84
+        },
+        "timeline_cycles": {
+          "control": 186,
+          "compute": 1440,
+          "build": 193,
+          "transfer": 87,
+          "idle": 0
+        },
+        "hidden_service_cycles": 1964,
+        "lookup_count": 5040,
+        "subset_additions": 990,
+        "read_bytes": 2610,
+        "write_bytes": 336,
+        "cycle_source": "analytical task schedule, not instruction-level execution",
+        "resource_note": "separate builder; abstract multi-read table; area and banks unverified"
+      }
+    }
+  ],
+  "elapsed_seconds": 1.3032415001653135
+}

@@ -1,0 +1,20 @@
+{
+  "report_preflight": true,
+  "source_signature": "5d9a984fa28cfa26018ed30846b81125829ebd3508ad2e1877cc8ec94498c40e",
+  "source_hashes_current": true,
+  "regression": "10 new ISA/device tests + existing ISA/matmul, 4 hybrid, 7 LUT arithmetic, 6 schedule, 1 cache, 111 e2e; report fault-injection regression",
+  "original_baseline_values_unchanged": true,
+  "single_layer_validation": {
+    "cases": 4,
+    "images_per_case": 10000,
+    "both_fc_machine_code": true,
+    "checked_fc_outputs": 8160000,
+    "checked_lut_outputs": 4080000,
+    "all_layer_rv32_sample_inferences": 40,
+    "exact_logits_all_cases": true,
+    "source_hashes_current": true,
+    "route_unit_tests_passed": 3,
+    "main_report_preflight": true,
+    "raw_sha256": "418944785255e6bfa7d45e790efc55355fc1f130a8896f519251538217a1874f"
+  }
+}

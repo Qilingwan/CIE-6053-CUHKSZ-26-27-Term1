@@ -1,0 +1,778 @@
+[
+  {
+    "cfg": "int4",
+    "variant": "none",
+    "cycles": 58029,
+    "expected": 58029,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 60000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 15000,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "gemm_hybrid",
+        "cycles": 7025,
+        "instret": 75,
+        "mem_rd_bytes": 27200,
+        "mem_wr_bytes": 512,
+        "mem_rd_ops": 6800,
+        "mem_wr_ops": 128,
+        "by_class": {
+          "alu": 47,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 8,
+          "gemm_wb": 8,
+          "branch": 9,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "gemm_hybrid",
+        "cycles": 1704,
+        "instret": 62,
+        "mem_rd_bytes": 6120,
+        "mem_wr_bytes": 384,
+        "mem_rd_ops": 1530,
+        "mem_wr_ops": 96,
+        "by_class": {
+          "alu": 40,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 6,
+          "gemm_wb": 6,
+          "branch": 7,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  },
+  {
+    "cfg": "int4",
+    "variant": "fc1",
+    "cycles": 57326,
+    "expected": 57326,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 60000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 15000,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "lut",
+        "cycles": 6322,
+        "instret": 4,
+        "mem_rd_bytes": 24240,
+        "mem_wr_bytes": 480,
+        "mem_rd_ops": 6060,
+        "mem_wr_ops": 120,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "gemm_hybrid",
+        "cycles": 1704,
+        "instret": 62,
+        "mem_rd_bytes": 6120,
+        "mem_wr_bytes": 384,
+        "mem_rd_ops": 1530,
+        "mem_wr_ops": 96,
+        "by_class": {
+          "alu": 40,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 6,
+          "gemm_wb": 6,
+          "branch": 7,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  },
+  {
+    "cfg": "int4",
+    "variant": "fc2",
+    "cycles": 57758,
+    "expected": 57758,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 60000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 15000,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "gemm_hybrid",
+        "cycles": 7025,
+        "instret": 75,
+        "mem_rd_bytes": 27200,
+        "mem_wr_bytes": 512,
+        "mem_rd_ops": 6800,
+        "mem_wr_ops": 128,
+        "by_class": {
+          "alu": 47,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 8,
+          "gemm_wb": 8,
+          "branch": 9,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "lut",
+        "cycles": 1433,
+        "instret": 4,
+        "mem_rd_bytes": 5140,
+        "mem_wr_bytes": 336,
+        "mem_rd_ops": 1285,
+        "mem_wr_ops": 84,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  },
+  {
+    "cfg": "int4",
+    "variant": "both",
+    "cycles": 57055,
+    "expected": 57055,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 60000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 15000,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "lut",
+        "cycles": 6322,
+        "instret": 4,
+        "mem_rd_bytes": 24240,
+        "mem_wr_bytes": 480,
+        "mem_rd_ops": 6060,
+        "mem_wr_ops": 120,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "lut",
+        "cycles": 1433,
+        "instret": 4,
+        "mem_rd_bytes": 5140,
+        "mem_wr_bytes": 336,
+        "mem_rd_ops": 1285,
+        "mem_wr_ops": 84,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  },
+  {
+    "cfg": "int2",
+    "variant": "none",
+    "cycles": 53866,
+    "expected": 53866,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 30000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 7600,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "gemm_hybrid",
+        "cycles": 3624,
+        "instret": 74,
+        "mem_rd_bytes": 13600,
+        "mem_wr_bytes": 512,
+        "mem_rd_ops": 3400,
+        "mem_wr_ops": 128,
+        "by_class": {
+          "alu": 46,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 8,
+          "gemm_wb": 8,
+          "branch": 9,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "gemm_hybrid",
+        "cycles": 942,
+        "instret": 62,
+        "mem_rd_bytes": 3060,
+        "mem_wr_bytes": 384,
+        "mem_rd_ops": 768,
+        "mem_wr_ops": 96,
+        "by_class": {
+          "alu": 40,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 6,
+          "gemm_wb": 6,
+          "branch": 7,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  },
+  {
+    "cfg": "int2",
+    "variant": "fc1",
+    "cycles": 53696,
+    "expected": 53696,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 30000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 7600,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "lut",
+        "cycles": 3454,
+        "instret": 4,
+        "mem_rd_bytes": 12140,
+        "mem_wr_bytes": 480,
+        "mem_rd_ops": 3110,
+        "mem_wr_ops": 120,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "gemm_hybrid",
+        "cycles": 942,
+        "instret": 62,
+        "mem_rd_bytes": 3060,
+        "mem_wr_bytes": 384,
+        "mem_rd_ops": 768,
+        "mem_wr_ops": 96,
+        "by_class": {
+          "alu": 40,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 6,
+          "gemm_wb": 6,
+          "branch": 7,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  },
+  {
+    "cfg": "int2",
+    "variant": "fc2",
+    "cycles": 53758,
+    "expected": 53758,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 30000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 7600,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "gemm_hybrid",
+        "cycles": 3624,
+        "instret": 74,
+        "mem_rd_bytes": 13600,
+        "mem_wr_bytes": 512,
+        "mem_rd_ops": 3400,
+        "mem_wr_ops": 128,
+        "by_class": {
+          "alu": 46,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 8,
+          "gemm_wb": 8,
+          "branch": 9,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "lut",
+        "cycles": 834,
+        "instret": 4,
+        "mem_rd_bytes": 2590,
+        "mem_wr_bytes": 336,
+        "mem_rd_ops": 670,
+        "mem_wr_ops": 84,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  },
+  {
+    "cfg": "int2",
+    "variant": "both",
+    "cycles": 53588,
+    "expected": 53588,
+    "reproduced": true,
+    "numeric_equal": true,
+    "layers": {
+      "conv1": {
+        "mode": "gemm_hybrid",
+        "cycles": 30983,
+        "instret": 3937,
+        "mem_rd_bytes": 78400,
+        "mem_wr_bytes": 25088,
+        "mem_rd_ops": 19600,
+        "mem_wr_ops": 6272,
+        "by_class": {
+          "alu": 2367,
+          "gemm_set": 1,
+          "mul": 196,
+          "gemm_cal": 392,
+          "gemm_wb": 392,
+          "branch": 588,
+          "system": 1
+        }
+      },
+      "conv2": {
+        "mode": "gemm_hybrid",
+        "cycles": 17715,
+        "instret": 817,
+        "mem_rd_bytes": 30000,
+        "mem_wr_bytes": 6400,
+        "mem_rd_ops": 7600,
+        "mem_wr_ops": 1600,
+        "by_class": {
+          "alu": 465,
+          "gemm_set": 1,
+          "mul": 25,
+          "gemm_cal": 100,
+          "gemm_wb": 100,
+          "branch": 125,
+          "system": 1
+        }
+      },
+      "fc1": {
+        "mode": "lut",
+        "cycles": 3454,
+        "instret": 4,
+        "mem_rd_bytes": 12140,
+        "mem_wr_bytes": 480,
+        "mem_rd_ops": 3110,
+        "mem_wr_ops": 120,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc2": {
+        "mode": "lut",
+        "cycles": 834,
+        "instret": 4,
+        "mem_rd_bytes": 2590,
+        "mem_wr_bytes": 336,
+        "mem_rd_ops": 670,
+        "mem_wr_ops": 84,
+        "by_class": {
+          "alu": 2,
+          "lut_run": 1,
+          "system": 1
+        }
+      },
+      "fc3": {
+        "mode": "gemm_hybrid",
+        "cycles": 602,
+        "instret": 43,
+        "mem_rd_bytes": 2016,
+        "mem_wr_bytes": 192,
+        "mem_rd_ops": 504,
+        "mem_wr_ops": 48,
+        "by_class": {
+          "alu": 30,
+          "gemm_set": 1,
+          "mul": 1,
+          "gemm_cal": 3,
+          "gemm_wb": 3,
+          "branch": 4,
+          "system": 1
+        }
+      }
+    },
+    "evidence_level": "instruction_level_simulation"
+  }
+]

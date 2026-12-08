@@ -1,0 +1,17 @@
+test_arbitration_hand_cases (__main__.ResourceTests.test_arbitration_hand_cases) ... ok
+test_fixed_capacity (__main__.ResourceTests.test_fixed_capacity) ... ok
+test_gemm_tails_and_resource_exclusion (__main__.ResourceTests.test_gemm_tails_and_resource_exclusion) ... ok
+test_infeasible_and_native_batch (__main__.ResourceTests.test_infeasible_and_native_batch) ... ok
+test_latency_not_ii (__main__.ResourceTests.test_latency_not_ii) ... ok
+test_legacy_lut_default (__main__.ResourceTests.test_legacy_lut_default) ... ok
+test_lut_strategies_extremes (__main__.ResourceTests.test_lut_strategies_extremes) ... ok
+test_no_cpu_memory_and_accounting (__main__.ResourceTests.test_no_cpu_memory_and_accounting) ... ok
+test_pipeline_occupancy_bounds (__main__.ResourceTests.test_pipeline_occupancy_bounds) ... ok
+test_ports_affect_execution (__main__.ResourceTests.test_ports_affect_execution) ... ok
+test_prefetch_overlaps_previous_compute (__main__.ResourceTests.test_prefetch_overlaps_previous_compute) ... ok
+test_queued_request_wait_recorded (__main__.ResourceTests.test_queued_request_wait_recorded) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.182s
+
+OK

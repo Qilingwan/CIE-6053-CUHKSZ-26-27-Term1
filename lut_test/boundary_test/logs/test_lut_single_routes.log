@@ -1,0 +1,8 @@
+test_actual_instruction_classes_checked (__main__.RouteTests.test_actual_instruction_classes_checked) ... ok
+test_exactly_one_lut_layer (__main__.RouteTests.test_exactly_one_lut_layer) ... ok
+test_invalid_selection (__main__.RouteTests.test_invalid_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK

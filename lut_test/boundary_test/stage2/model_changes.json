@@ -1,0 +1,74 @@
+[
+  {
+    "cfg": "int4",
+    "variant": "none",
+    "historical_cycles": 58029,
+    "finite_buffer_cycles": 61697,
+    "difference": 3668,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  },
+  {
+    "cfg": "int4",
+    "variant": "fc1",
+    "historical_cycles": 57326,
+    "finite_buffer_cycles": 60930,
+    "difference": 3604,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  },
+  {
+    "cfg": "int4",
+    "variant": "fc2",
+    "historical_cycles": 57758,
+    "finite_buffer_cycles": 61378,
+    "difference": 3620,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  },
+  {
+    "cfg": "int4",
+    "variant": "both",
+    "historical_cycles": 57055,
+    "finite_buffer_cycles": 60611,
+    "difference": 3556,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  },
+  {
+    "cfg": "int2",
+    "variant": "none",
+    "historical_cycles": 53866,
+    "finite_buffer_cycles": 57376,
+    "difference": 3510,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  },
+  {
+    "cfg": "int2",
+    "variant": "fc1",
+    "historical_cycles": 53696,
+    "finite_buffer_cycles": 56942,
+    "difference": 3246,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  },
+  {
+    "cfg": "int2",
+    "variant": "fc2",
+    "historical_cycles": 53758,
+    "finite_buffer_cycles": 57178,
+    "difference": 3420,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  },
+  {
+    "cfg": "int2",
+    "variant": "both",
+    "historical_cycles": 53588,
+    "finite_buffer_cycles": 56744,
+    "difference": 3156,
+    "cause": "GEMM K=8 finite streaming: startup/drain and burst granularity; LUT default core unchanged",
+    "numeric_equal": true
+  }
+]

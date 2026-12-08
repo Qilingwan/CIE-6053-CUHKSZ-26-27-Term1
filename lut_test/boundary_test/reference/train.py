@@ -1,0 +1,82 @@
+"""Train LeNet-5 (FP32) and run quantization-aware fine-tuning, in pure numpy.
+
+Runs are resumable: each invocation trains until --budget seconds are used,
+saves a checkpoint, and continues where it stopped next time.
+
+  python train.py fp32 --epochs 4
+  python train.py qat --cfg int4 --epochs 2
+"""
+import argparse, os, pickle, time, json
+import numpy as np
+from lenet.data import load_mnist
+from lenet.model import init_params, forward, backward, softmax_ce, Adam, accuracy
+from lenet.quant import CONFIGS, calibrate, weight_scales
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'checkpoints')
+
+
+def run(mode, cfg, epochs, lr, budget, bs=64, seed=0):
+    os.makedirs(OUT, exist_ok=True)
+    tag = 'fp32' if mode == 'fp32' else f'qat_{cfg}'
+    ck = os.path.join(OUT, tag + '.pkl')
+    xtr, ytr, xte, yte = load_mnist()
+    xcal = xtr[:2000]
+    if os.path.exists(ck):
+        S = pickle.load(open(ck, 'rb'))
+        if S['done']:
+            print(tag, 'already done', S['log'][-1]); return S
+    else:
+        if mode == 'fp32':
+            P = init_params(seed)
+        else:
+            P = pickle.load(open(os.path.join(OUT, 'fp32.pkl'), 'rb'))['P']
+            P = {k: v.copy() for k, v in P.items()}
+        S = dict(P=P, opt=None, epoch=0, step=0, done=False, log=[], Q=None)
+        if mode == 'qat':
+            S['Q'] = calibrate(P, xcal, CONFIGS[cfg])
+    P = S['P']
+    opt = Adam(P, lr)
+    if S['opt']:
+        opt.t, opt.m, opt.v = S['opt']['t'], S['opt']['m'], S['opt']['v']
+    Q = S['Q']
+    t0 = time.time()
+    nsteps = len(xtr) // bs
+    while S['epoch'] < epochs and time.time() - t0 < budget:
+        perm = np.random.default_rng(seed + S['epoch']).permutation(len(xtr))
+        # cosine-ish decay per epoch
+        opt.lr = lr * (0.5 ** S['epoch'])
+        while S['step'] < nsteps and time.time() - t0 < budget:
+            idx = perm[S['step'] * bs:(S['step'] + 1) * bs]
+            if Q is not None:
+                Q['wscale'] = weight_scales(P, Q['bits'])
+            logits, cache, _ = forward(P, xtr[idx], Q, train=True)
+            loss, d = softmax_ce(logits, ytr[idx])
+            opt.step(P, backward(P, cache, d, Q))
+            S['step'] += 1
+        if S['step'] >= nsteps:
+            if Q is not None:  # re-calibrate activation ranges after each epoch
+                Q2 = calibrate(P, xcal, Q['bits'])
+                Q['ascale'], Q['wscale'] = Q2['ascale'], Q2['wscale']
+            acc = accuracy(P, xte, yte, Q)
+            S['log'].append(dict(epoch=S['epoch'] + 1, test_acc=float(acc), loss=float(loss)))
+            print(tag, S['log'][-1], flush=True)
+            S['epoch'] += 1
+            S['step'] = 0
+    S['opt'] = opt.state()
+    S['done'] = S['epoch'] >= epochs
+    pickle.dump(S, open(ck, 'wb'))
+    print(f"{tag}: epoch {S['epoch']}/{epochs} step {S['step']}/{nsteps} done={S['done']} "
+          f"({time.time() - t0:.0f}s)")
+    return S
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('mode', choices=['fp32', 'qat'])
+    ap.add_argument('--cfg', default='int8', choices=list(CONFIGS))
+    ap.add_argument('--epochs', type=int, default=4)
+    ap.add_argument('--lr', type=float, default=None)
+    ap.add_argument('--budget', type=float, default=1e9, help='seconds per invocation')
+    a = ap.parse_args()
+    lr = a.lr or (1e-3 if a.mode == 'fp32' else 2e-4)
+    run(a.mode, a.cfg, a.epochs, lr, a.budget)

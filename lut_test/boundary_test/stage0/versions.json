@@ -1,0 +1,70 @@
+{
+  "commit": "fca0c7d08eac112ff00488ef72bf0bf3f4e457b5",
+  "remote": "https://github.com/Qilingwan/CIE-6053-CUHKSZ-26-27-Term1.git",
+  "effective_source": "frozen lut_test/project; working runtime Python files match",
+  "commit_blob_lut": "12cc484ac374159630fb7ea23cb46d5e1edd255a",
+  "source_sha256": {
+    "rvsim/__init__.py": "03393cb220d5ae0cf1b11327430f199f3f9f6a8733e925eb29d89f6fbb487a0b",
+    "rvsim/accel.py": "8f807cd6f5561237e14e10e4be75aac5298a2a272a844a1d9da308fe341f8660",
+    "rvsim/assembler.py": "cea3176b1779661e71ad632bd9c51b119db86f80e3da1f32a764cff95910c9d2",
+    "rvsim/kernels.py": "9b89e9db969b89ef2841199acc6a46e2bd38609dbf39670870cf620b964ab006",
+    "rvsim/lut.py": "01c0a19007dc82712e0edb085377f5e90613673d83dfaa103b601b1fa1e66772",
+    "rvsim/rv32.py": "7ff10ca8509aaaddf0d91671596270d2d1a380bc26636ccc128840d566f9d520",
+    "lenet/__init__.py": "586300f780f9c392baca607081379e799878cb20f9ef8f79fb231451a7bcfddb",
+    "lenet/data.py": "7a034d29d0e859900b327d5fc88f57381ca47e2a75a39b11a3227bc6cd47315e",
+    "lenet/model.py": "636a3123cd92a76628d2cfca5d13327403d5fcd347152274dee4361baf5f1a3c",
+    "lenet/quant.py": "a7515f14758350a3fe6d0a21ec58d2dfbf8afdf673f6fce720377cd511c163a0",
+    "demos/__init__.py": "cb6f3a98284eb32816c20ae1acc683a3959050db07c033c09a5bf4262b31ffec",
+    "demos/analyze_lut_experiments.py": "12486b4b46a6da9aa48d0224acb35dd6c1a49b2ae5279a38831c7faa04154d42",
+    "demos/lut_feasibility.py": "651e85072b46ac1971b68c19536bfb4a0d9f484c256e909ae9f1a17620bc9b0d",
+    "demos/run_lut_demo.py": "085173a4fb2616b13616a2bad76a171d3919fddb2a7edb4787d8d1b2ee42ac64",
+    "demos/run_lut_experiments.py": "9fa4039af92c1c2ae4125624b3e9a89e41322cf62d89f858f1ccc3a33430bc8b",
+    "demos/run_lut_rvsim.py": "a041fc7ab62d1188ee558cce4afb9e5e67f65f3f3471d7d23ca8d7d3d47dbe33"
+  },
+  "model_sha256": {
+    "int4": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
+    "int2": "fa669d6e66da93b77d0c44383a3d846ea632e802c23b7490095a2a37960f5316"
+  },
+  "dataset_sha256": {
+    "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+    "t10k-labels-idx1-ubyte.gz": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+    "train-images-idx3-ubyte.gz": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+    "train-labels-idx1-ubyte.gz": "3552534a0a558bbed6aed32b30c495cca23d567ec52cac8be1a0730e8010255c"
+  },
+  "tools": {
+    "python": "3.11.18",
+    "python_executable": "D:\\ProgramData\\Miniconda3\\envs\\aichip\\python.exe",
+    "numpy": "2.1.3",
+    "matplotlib": "3.11.2",
+    "git": "git version 2.55.0.windows.3",
+    "iverilog": {
+      "path": null,
+      "executed": false
+    },
+    "gtkwave": {
+      "path": null,
+      "executed": false
+    },
+    "verilator": {
+      "path": null,
+      "executed": false
+    },
+    "yosys": {
+      "path": null,
+      "executed": false
+    }
+  },
+  "git_status": "M \"00_\\351\\241\\271\\347\\233\\256\\346\\265\\201\\347\\250\\213\\350\\257\\264\\346\\230\\216.md\"\n M analyze.py\n M demos/README.md\n M demos/__init__.py\n M demos/lut_feasibility.py\n M demos/run_lut_demo.py\n M design_sweep.py\n M lenet/__init__.py\n M lenet/data.py\n M lenet/model.py\n M lenet/quant.py\n M measure_accuracy.py\n M quantize.py\n M result_checks.py\n M results/design_sweep.json\n M results/figs/fig1_accuracy.png\n M results/figs/fig2_cycles_memory.png\n M results/figs/fig3_layer_breakdown.png\n M results/figs/fig4_roofline.png\n M results/figs/fig5_bus_sweep.png\n M results/hybrid_validation.json\n M results/review_regression.json\n M results/sim.json\n M run_sim.py\n M rvsim/__init__.py\n M rvsim/accel.py\n M rvsim/assembler.py\n M rvsim/kernels.py\n M rvsim/rv32.py\n M tests/check_review_findings.py\n M tests/test_e2e.py\n M tests/test_hybrid.py\n M tests/test_lut_demo.py\n M tests/test_rvsim.py\n M tests/test_sim_cache.py\n M tests/validate_hybrid.py\n M train.py\n?? boundary_test/\n?? demos/analyze_lut_experiments.py\n?? demos/run_lut_experiments.py\n?? demos/run_lut_rvsim.py\n?? lenet/__pycache__/__init__.cpython-311.pyc\n?? lenet/__pycache__/data.cpython-311.pyc\n?? lenet/__pycache__/model.cpython-311.pyc\n?? lenet/__pycache__/quant.cpython-311.pyc\n?? results/lut_experiments/\n?? results/lut_rvsim/\n?? rvsim/__pycache__/__init__.cpython-311.pyc\n?? rvsim/__pycache__/accel.cpython-311.pyc\n?? rvsim/__pycache__/assembler.cpython-311.pyc\n?? rvsim/__pycache__/kernels.cpython-311.pyc\n?? rvsim/__pycache__/rv32.cpython-311.pyc\n?? rvsim/lut.py\n?? tests/test_lut_experiments.py\n?? tests/test_lut_rvsim.py\n?? tests/test_lut_single_routes.py\n?? tests/validate_lut_single.py",
+  "new_training": false,
+  "original_report_preflight": true,
+  "full_validation_reused": [
+    {
+      "path": "results/lut_rvsim/full_10000.json",
+      "sha256": "efb09a11c18aba7c6d0a88b87cdc7ce8ee94e50800ba9ccb0fdd14735a4f06a9"
+    },
+    {
+      "path": "results/lut_rvsim/single_10000.json",
+      "sha256": "418944785255e6bfa7d45e790efc55355fc1f130a8896f519251538217a1874f"
+    }
+  ]
+}

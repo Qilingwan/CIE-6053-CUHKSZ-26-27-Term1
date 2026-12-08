@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "reference_files_unchanged": 95,
+  "original_report_preflight": true,
+  "external_integrity": {
+    "files": 240,
+    "outside_directory_unchanged": true
+  },
+  "shape_schema_only_postprocessing": true,
+  "rtl_executed": false,
+  "synthesis_executed": false
+}

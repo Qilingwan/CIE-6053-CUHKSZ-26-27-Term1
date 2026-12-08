@@ -6,6 +6,7 @@ saves a checkpoint, and continues where it stopped next time.
   python train.py fp32 --epochs 4
   python train.py qat --cfg int4 --epochs 2
   python train.py fp32 --epochs 4 --dataset fashion   # outputs under checkpoints/fashion/
+  python train.py fp32 --epochs 15 --dataset cifar10 --halve-every 5 --flip --budget 150
 """
 import argparse, os, pickle, time, json
 import numpy as np
@@ -13,7 +14,7 @@ from lenet.data import load_mnist, artifact_dirs, DATASETS
 from lenet.model import init_params, forward, backward, softmax_ce, Adam, accuracy
 from lenet.quant import CONFIGS, calibrate, weight_scales
 
-def run(mode, cfg, epochs, lr, budget, bs=64, seed=0, dataset='mnist'):
+def run(mode, cfg, epochs, lr, budget, bs=64, seed=0, dataset='mnist', halve_every=1, flip=False):
     OUT = artifact_dirs(dataset)[0]
     os.makedirs(OUT, exist_ok=True)
     tag = 'fp32' if mode == 'fp32' else f'qat_{cfg}'
@@ -26,7 +27,7 @@ def run(mode, cfg, epochs, lr, budget, bs=64, seed=0, dataset='mnist'):
             print(tag, 'already done', S['log'][-1]); return S
     else:
         if mode == 'fp32':
-            P = init_params(seed)
+            P = init_params(seed, xtr.shape[1:])
         else:
             P = pickle.load(open(os.path.join(OUT, 'fp32.pkl'), 'rb'))['P']
             P = {k: v.copy() for k, v in P.items()}
@@ -42,13 +43,17 @@ def run(mode, cfg, epochs, lr, budget, bs=64, seed=0, dataset='mnist'):
     nsteps = len(xtr) // bs
     while S['epoch'] < epochs and time.time() - t0 < budget:
         perm = np.random.default_rng(seed + S['epoch']).permutation(len(xtr))
-        # cosine-ish decay per epoch
-        opt.lr = lr * (0.5 ** S['epoch'])
+        # step decay: halve the learning rate every `halve_every` epochs
+        opt.lr = lr * (0.5 ** (S['epoch'] // halve_every))
         while S['step'] < nsteps and time.time() - t0 < budget:
             idx = perm[S['step'] * bs:(S['step'] + 1) * bs]
+            xb = xtr[idx]
+            if flip:  # random horizontal flip (data augmentation), seeded by epoch and step
+                m = np.random.default_rng((seed, S['epoch'], S['step'])).random(len(idx)) < 0.5
+                xb = np.where(m[:, None, None, None], xb[..., ::-1], xb)
             if Q is not None:
                 Q['wscale'] = weight_scales(P, Q['bits'])
-            logits, cache, _ = forward(P, xtr[idx], Q, train=True)
+            logits, cache, _ = forward(P, xb, Q, train=True)
             loss, d = softmax_ce(logits, ytr[idx])
             opt.step(P, backward(P, cache, d, Q))
             S['step'] += 1
@@ -77,6 +82,9 @@ if __name__ == '__main__':
     ap.add_argument('--lr', type=float, default=None)
     ap.add_argument('--budget', type=float, default=1e9, help='seconds per invocation')
     ap.add_argument('--dataset', default='mnist', choices=list(DATASETS))
+    ap.add_argument('--halve-every', type=int, default=1, help='epochs per learning-rate halving')
+    ap.add_argument('--flip', action='store_true', help='random horizontal flips during training')
     a = ap.parse_args()
     lr = a.lr or (1e-3 if a.mode == 'fp32' else 2e-4)
-    run(a.mode, a.cfg, a.epochs, lr, a.budget, dataset=a.dataset)
+    run(a.mode, a.cfg, a.epochs, lr, a.budget, dataset=a.dataset,
+        halve_every=a.halve_every, flip=a.flip)

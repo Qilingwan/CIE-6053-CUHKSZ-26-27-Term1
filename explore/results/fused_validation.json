@@ -1,4 +1,5 @@
 {
+ "dataset": "mnist",
  "images_full": 10000,
  "e2e_images": [
   3,
@@ -112,7 +113,7 @@
      "m0": 1425818702,
      "shift": 32,
      "qmax": 127,
-     "nonzero_bias_q": 83,
+     "nonzero_bias_q": 84,
      "outputs": 84
     }
    ],
@@ -169,7 +170,7 @@
      "m0": 1656132902,
      "shift": 35,
      "qmax": 1,
-     "nonzero_bias_q": 116,
+     "nonzero_bias_q": 120,
      "outputs": 120
     },
     {
@@ -177,7 +178,7 @@
      "m0": 1246458559,
      "shift": 28,
      "qmax": 127,
-     "nonzero_bias_q": 83,
+     "nonzero_bias_q": 84,
      "outputs": 84
     }
    ],

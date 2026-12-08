@@ -114,8 +114,8 @@
   },
   "int2": {
    "accuracy_original": 0.78,
-   "accuracy_fused": 0.7808,
-   "prediction_changes": 42,
+   "accuracy_fused": 0.78,
+   "prediction_changes": 0,
    "e2e": {
     "gemm_hybrid": {
      "images": 10,

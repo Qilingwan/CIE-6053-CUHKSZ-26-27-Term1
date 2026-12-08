@@ -48,11 +48,17 @@ def export_fused(E):
 def requantize(acc, rq):
     """Integer requantization of an (M, N) accumulator, exactly as GEMM_WBQ."""
     acc = np.asarray(acc, np.int64)
-    if np.abs(acc).max(initial=0) >= 1 << 23:   # keeps the int64 product below 2^63
-        raise ValueError('Accumulator too large for the NumPy reference')
+    if np.abs(acc).max(initial=0) >= 1 << 31:
+        raise ValueError('Accumulator exceeds int32')
     s = rq['shift'] + BIAS_FRAC_BITS
-    x = ((acc << BIAS_FRAC_BITS) + rq['bias']) * rq['m0'] + (1 << (s - 1))
-    return np.clip(x >> s, 0, rq['qmax'])
+    if s < 16:
+        raise ValueError('shift + BIAS_FRAC_BITS must be at least 16')
+    # t * M0 can exceed int64 (t < 2^44, M0 < 2^31), so split M0 = hi * 2^16 + lo:
+    # floor((t*M0 + 2^(s-1)) / 2^s) = (t*hi + ((t*lo + 2^(s-1)) >> 16)) >> (s - 16).
+    t = (acc << BIAS_FRAC_BITS) + rq['bias']
+    hi, lo = rq['m0'] >> 16, rq['m0'] & 0xFFFF
+    x = (t * hi + ((t * lo + (1 << (s - 1))) >> 16)) >> (s - 16)
+    return np.clip(x, 0, rq['qmax'])
 
 
 def maxpool_int(q, nb, Ho, Wo, cout):

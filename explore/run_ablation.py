@@ -4,15 +4,17 @@ For INT8/INT4/INT2 (QAT models) every layer runs as machine code on the
 simulator under gemm_hybrid (baseline) and every mode in rvsim.kernels.EXTENSIONS
 (gemm_reuse, gemm_reuse_sw, gemm_fused, gemm_implicit, gemm_ternary, gemm_final).
 Each layer is checked bit-exactly against NumPy and each final
-logit vector against its reference model. Writes explore/results/ablation.json.
-  python -m explore.run_ablation
+logit vector against its reference model. Writes explore/results/ablation.json
+(other datasets: ablation_<dataset>.json, without the buffer/bus sweeps).
+  python -m explore.run_ablation [--dataset fashion|cifar10]
 """
+import argparse
 import collections
 import json
 import pickle
 from pathlib import Path
 import numpy as np
-from lenet.data import load_mnist
+from lenet.data import load_mnist, artifact_dirs, DATASETS
 from lenet.quant import int_forward
 from rvsim import rv32
 from rvsim.accel import DEFAULT_ACCEL_CYCLES
@@ -22,7 +24,6 @@ from explore.fused import int_forward_fused, requantize
 ROOT = Path(__file__).resolve().parents[1]
 CFGS = ('int8', 'int4', 'int2')
 MODES = ('gemm_hybrid', *EXTENSIONS)
-SCALAR_OPT_CYCLES = 3208434     # results/sim.json, unrolled RV32IM, identical for all configs
 BUFS = (256, 512, 1024, 2048)
 BUSES = (4, 8, 16)
 ACCEL_CLASSES = ('gemm_set', 'gemm_qset', 'gemm_fmap', 'gemm_cal', 'gemm_wb', 'gemm_wbq')
@@ -103,14 +104,33 @@ def run(cfg, mode, E, x, accel_cycles=None):
     return dict(layers=layers, total=tot, pred=int(out.argmax()))
 
 
-def main():
-    _, _, xte, yte = load_mnist()
+def load_model(dataset, cfg):
+    with open(Path(artifact_dirs(dataset)[0]) / f'int_qat_{cfg}.pkl', 'rb') as f:
+        return pickle.load(f)
+
+
+def scalar_opt_cycles(E, x):
+    """Unrolled RV32IM baseline. INT2/INT4 data are stored one byte per element in
+    scalar code, so this is the same for the INT8/INT4/INT2 models."""
+    total = 0
+
+    def mm(A, B, bits, name):
+        nonlocal total
+        C, st = run_matmul(A, B, 'scalar_opt', bits)
+        total += st.cycles
+        return C.astype(np.int64)
+    int_forward(E, x, matmul=mm)
+    return total
+
+
+def main(dataset='mnist'):
+    _, _, xte, yte = load_mnist(dataset)
     x = xte[:1]
-    R = dict(image=0, label=int(yte[0]), scalar_opt_cycles=SCALAR_OPT_CYCLES,
+    scalar = scalar_opt_cycles(load_model(dataset, 'int8'), x)
+    R = dict(dataset=dataset, image=0, label=int(yte[0]), scalar_opt_cycles=scalar,
              accel_params=dict(DEFAULT_ACCEL_CYCLES), configs={})
     for cfg in CFGS:
-        with open(ROOT / 'checkpoints' / f'int_qat_{cfg}.pkl', 'rb') as f:
-            E = pickle.load(f)
+        E = load_model(dataset, cfg)
         R['configs'][cfg] = {}
         base = None
         for mode in MODES:
@@ -120,18 +140,21 @@ def main():
             if 'gemm_fused' in R['configs'][cfg]:
                 r['speedup_vs_fused'] = round(
                     R['configs'][cfg]['gemm_fused']['total']['cycles'] / r['total']['cycles'], 3)
-            r['speedup_vs_scalar_opt'] = round(SCALAR_OPT_CYCLES / r['total']['cycles'], 1)
+            r['speedup_vs_scalar_opt'] = round(scalar / r['total']['cycles'], 1)
             R['configs'][cfg][mode] = r
             t = r['total']
             print(f"{cfg} {mode:14s} cycles={t['cycles']:>7,} instret={t['instret']:>6,} "
                   f"rd={t['mem_rd_bytes']:>7,} wr={t['mem_wr_bytes']:>6,} "
                   f"x{r['speedup_vs_hybrid']:.2f} vs hybrid, x{r['speedup_vs_scalar_opt']} vs scalar",
                   flush=True)
+    name = 'ablation.json' if dataset == 'mnist' else f'ablation_{dataset}.json'
+    if dataset != 'mnist':
+        write(R, name)
+        return
     # Sensitivity of the full extension set to operand-buffer size and bus width.
     R['sweep'] = dict(mode='gemm_fused', tile_buf_bytes=list(BUFS), bus_bytes=list(BUSES), cycles={})
     for cfg in CFGS:
-        with open(ROOT / 'checkpoints' / f'int_qat_{cfg}.pkl', 'rb') as f:
-            E = pickle.load(f)
+        E = load_model(dataset, cfg)
         for bus in BUSES:
             for buf in BUFS:
                 t = run(cfg, 'gemm_fused', E, x, dict(bus_bytes=bus, tile_buf_bytes=buf))
@@ -140,16 +163,21 @@ def main():
     # Bus-width sensitivity of the complete set (default buffers).
     R['sweep_final'] = dict(mode='gemm_final', bus_bytes=list(BUSES), cycles={})
     for cfg in CFGS:
-        with open(ROOT / 'checkpoints' / f'int_qat_{cfg}.pkl', 'rb') as f:
-            E = pickle.load(f)
+        E = load_model(dataset, cfg)
         for bus in BUSES:
             R['sweep_final']['cycles'][f'{cfg}/bus{bus}'] = \
                 run(cfg, 'gemm_final', E, x, dict(bus_bytes=bus))['total']['cycles']
         print(cfg, 'gemm_final bus', [R['sweep_final']['cycles'][f'{cfg}/bus{b}'] for b in BUSES], flush=True)
-    out = ROOT / 'explore' / 'results' / 'ablation.json'
+    write(R, name)
+
+
+def write(R, name):
+    out = ROOT / 'explore' / 'results' / name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(R, indent=1), encoding='utf-8')
 
 
 if __name__ == '__main__':
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--dataset', default='mnist', choices=list(DATASETS))
+    main(ap.parse_args().dataset)

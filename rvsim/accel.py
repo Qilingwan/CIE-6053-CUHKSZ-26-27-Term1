@@ -56,7 +56,7 @@ GEMM_CAL funct3 (gemm.cal / .ra / .rb / .rab / .f / .frb):
             Fused requantize + ReLU with F = BIAS_FRAC_BITS, s = shift + F:
               q = clip((((acc << F) + bias[j]) * M0 + 2^(s-1)) >> s, 0, qmax)
             stored as one byte per element (row stride N bytes). Hardware per
-            element: a 40-bit adder, a 40x32 multiplier, shifter and clamp.
+            element: a 44-bit adder, a 44x32 multiplier, shifter and clamp.
   funct7=6  GEMM_FMAP rs1 = address of a descriptor of six int32 words:
             feature-map address, C, H, W, k, pad. Loads the C x H x W feature
             map (A element width of the current GEMM_SET, packed in c, y, x
@@ -67,7 +67,7 @@ GEMM_CAL funct3 (gemm.cal / .ra / .rb / .rab / .f / .frb):
 """
 from .rv32 import MASK, sx
 
-BIAS_FRAC_BITS = 8   # fractional bits of GEMM_QSET biases (finer than one accumulator unit)
+BIAS_FRAC_BITS = 12  # fractional bits of GEMM_QSET biases (finer than one accumulator unit)
 TYPE_BITS = {0: 32, 1: 16, 2: 8, 3: 4, 4: 2}
 DOT_BITS = {0: 16, 1: 8, 2: 4, 3: 2}
 
@@ -80,7 +80,7 @@ DEFAULT_ACCEL_CYCLES = dict(
     dot=1,
     tile_buf_bytes=2048,  # capacity of each local operand tile buffer (reuse)
     requant=1,            # GEMM_WBQ multiply/shift/clamp stage
-    fmap_buf_bytes=2048,  # capacity of the GEMM_FMAP feature-map buffer
+    fmap_buf_bytes=4096,  # capacity of the GEMM_FMAP feature-map buffer (CIFAR-10 conv1: 3,072 B)
 )
 TERNARY_LANES = 32        # k values per PE step in ternary mode (32-bit popcount)
 

@@ -7,7 +7,7 @@ Following common practice the first and last layers stay at 8 bit in the
 low-bit (INT4 / INT2) configurations.
 """
 import numpy as np
-from .model import LAYERS, NAMES, forward, best_scale, qmax, im2col, maxpool
+from .model import lenet5, NAMES, forward, best_scale, qmax, im2col, maxpool
 
 CONFIGS = {
     'int16': {n: 16 for n in NAMES},
@@ -24,7 +24,7 @@ def weight_scales(P, bits):
 def calibrate(P, xcal, bits, rounds=2):
     """Sequential-ish calibration: first on the float model, then re-run with the
     quantized model so later layers see quantized upstream activations."""
-    Q = dict(bits=bits, wscale=weight_scales(P, bits), ascale=None)
+    Q = dict(bits=bits, wscale=weight_scales(P, bits), ascale=None, in_shape=tuple(xcal.shape[1:]))
     _, _, ins = forward(P, xcal)
     Q['ascale'] = {n: best_scale(ins[n], bits[n], True) for n in NAMES}
     for _ in range(rounds - 1):
@@ -37,7 +37,8 @@ def calibrate(P, xcal, bits, rounds=2):
 def export_int(P, Q):
     """Integer weights (B matrices, K x N) + scales for every layer."""
     E = []
-    for name, t, cin, cout, k, pad in LAYERS:
+    # QAT checkpoints made before in_shape was recorded are all MNIST (1x28x28).
+    for name, t, cin, cout, k, pad in lenet5(Q.get('in_shape', (1, 28, 28))):
         b = Q['bits'][name]
         sw, sa = Q['wscale'][name], Q['ascale'][name]
         wq = np.clip(np.round(P[name + '.w'] / sw), -qmax(b), qmax(b)).astype(np.int64)

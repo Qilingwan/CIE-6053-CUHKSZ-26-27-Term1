@@ -1,0 +1,248 @@
+{
+ "dataset": "fashion",
+ "images_full": 10000,
+ "e2e_images": [
+  19,
+  2,
+  1,
+  13,
+  6,
+  8,
+  4,
+  9,
+  18,
+  0
+ ],
+ "configs": {
+  "int8": {
+   "accuracy_original": 0.8871,
+   "accuracy_fused": 0.8871,
+   "prediction_changes": 0,
+   "requant": [
+    {
+     "layer": "conv1",
+     "m0": 1655744885,
+     "shift": 40,
+     "qmax": 127,
+     "nonzero_bias_q": 6,
+     "outputs": 6
+    },
+    {
+     "layer": "conv2",
+     "m0": 2120693824,
+     "shift": 39,
+     "qmax": 127,
+     "nonzero_bias_q": 16,
+     "outputs": 16
+    },
+    {
+     "layer": "fc1",
+     "m0": 1696407513,
+     "shift": 40,
+     "qmax": 127,
+     "nonzero_bias_q": 119,
+     "outputs": 120
+    },
+    {
+     "layer": "fc2",
+     "m0": 1601203067,
+     "shift": 39,
+     "qmax": 127,
+     "nonzero_bias_q": 83,
+     "outputs": 84
+    }
+   ],
+   "e2e": {
+    "gemm_reuse": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_reuse_sw": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_fused": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
+    }
+   }
+  },
+  "int4": {
+   "accuracy_original": 0.879,
+   "accuracy_fused": 0.879,
+   "prediction_changes": 0,
+   "requant": [
+    {
+     "layer": "conv1",
+     "m0": 1998556366,
+     "shift": 44,
+     "qmax": 7,
+     "nonzero_bias_q": 6,
+     "outputs": 6
+    },
+    {
+     "layer": "conv2",
+     "m0": 1902605713,
+     "shift": 35,
+     "qmax": 7,
+     "nonzero_bias_q": 16,
+     "outputs": 16
+    },
+    {
+     "layer": "fc1",
+     "m0": 1110110086,
+     "shift": 36,
+     "qmax": 7,
+     "nonzero_bias_q": 120,
+     "outputs": 120
+    },
+    {
+     "layer": "fc2",
+     "m0": 1360349847,
+     "shift": 32,
+     "qmax": 127,
+     "nonzero_bias_q": 83,
+     "outputs": 84
+    }
+   ],
+   "e2e": {
+    "gemm_reuse": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_reuse_sw": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_fused": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
+    }
+   }
+  },
+  "int2": {
+   "accuracy_original": 0.78,
+   "accuracy_fused": 0.78,
+   "prediction_changes": 0,
+   "requant": [
+    {
+     "layer": "conv1",
+     "m0": 1513068257,
+     "shift": 46,
+     "qmax": 1,
+     "nonzero_bias_q": 6,
+     "outputs": 6
+    },
+    {
+     "layer": "conv2",
+     "m0": 1796113634,
+     "shift": 33,
+     "qmax": 1,
+     "nonzero_bias_q": 16,
+     "outputs": 16
+    },
+    {
+     "layer": "fc1",
+     "m0": 1881893947,
+     "shift": 35,
+     "qmax": 1,
+     "nonzero_bias_q": 120,
+     "outputs": 120
+    },
+    {
+     "layer": "fc2",
+     "m0": 1237961370,
+     "shift": 28,
+     "qmax": 127,
+     "nonzero_bias_q": 84,
+     "outputs": 84
+    }
+   ],
+   "e2e": {
+    "gemm_reuse": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_reuse_sw": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_fused": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
+    }
+   },
+   "ternary_check": {
+    "images": 10000,
+    "exact_logits": true,
+    "activation_values": {
+     "conv2": [
+      0,
+      1
+     ],
+     "fc1": [
+      0,
+      1
+     ],
+     "fc2": [
+      0,
+      1
+     ]
+    },
+    "weight_values": {
+     "conv2": [
+      -1,
+      0,
+      1
+     ],
+     "fc1": [
+      -1,
+      0,
+      1
+     ],
+     "fc2": [
+      -1,
+      0,
+      1
+     ]
+    }
+   }
+  }
+ }
+}

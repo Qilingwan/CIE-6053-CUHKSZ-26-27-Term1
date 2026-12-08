@@ -1,0 +1,248 @@
+{
+ "dataset": "cifar10",
+ "images_full": 10000,
+ "e2e_images": [
+  3,
+  6,
+  25,
+  0,
+  22,
+  12,
+  4,
+  13,
+  1,
+  11
+ ],
+ "configs": {
+  "int8": {
+   "accuracy_original": 0.6647,
+   "accuracy_fused": 0.6647,
+   "prediction_changes": 0,
+   "requant": [
+    {
+     "layer": "conv1",
+     "m0": 1552392906,
+     "shift": 39,
+     "qmax": 127,
+     "nonzero_bias_q": 6,
+     "outputs": 6
+    },
+    {
+     "layer": "conv2",
+     "m0": 1404164960,
+     "shift": 39,
+     "qmax": 127,
+     "nonzero_bias_q": 16,
+     "outputs": 16
+    },
+    {
+     "layer": "fc1",
+     "m0": 1983870113,
+     "shift": 40,
+     "qmax": 127,
+     "nonzero_bias_q": 120,
+     "outputs": 120
+    },
+    {
+     "layer": "fc2",
+     "m0": 1229321956,
+     "shift": 38,
+     "qmax": 127,
+     "nonzero_bias_q": 84,
+     "outputs": 84
+    }
+   ],
+   "e2e": {
+    "gemm_reuse": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_reuse_sw": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_fused": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
+    }
+   }
+  },
+  "int4": {
+   "accuracy_original": 0.6457,
+   "accuracy_fused": 0.6457,
+   "prediction_changes": 0,
+   "requant": [
+    {
+     "layer": "conv1",
+     "m0": 1077702202,
+     "shift": 42,
+     "qmax": 7,
+     "nonzero_bias_q": 6,
+     "outputs": 6
+    },
+    {
+     "layer": "conv2",
+     "m0": 1229503181,
+     "shift": 35,
+     "qmax": 7,
+     "nonzero_bias_q": 16,
+     "outputs": 16
+    },
+    {
+     "layer": "fc1",
+     "m0": 1519491586,
+     "shift": 36,
+     "qmax": 7,
+     "nonzero_bias_q": 120,
+     "outputs": 120
+    },
+    {
+     "layer": "fc2",
+     "m0": 1843391372,
+     "shift": 32,
+     "qmax": 127,
+     "nonzero_bias_q": 84,
+     "outputs": 84
+    }
+   ],
+   "e2e": {
+    "gemm_reuse": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_reuse_sw": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_fused": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
+    }
+   }
+  },
+  "int2": {
+   "accuracy_original": 0.4807,
+   "accuracy_fused": 0.4807,
+   "prediction_changes": 0,
+   "requant": [
+    {
+     "layer": "conv1",
+     "m0": 1467814248,
+     "shift": 44,
+     "qmax": 1,
+     "nonzero_bias_q": 6,
+     "outputs": 6
+    },
+    {
+     "layer": "conv2",
+     "m0": 1148097802,
+     "shift": 33,
+     "qmax": 1,
+     "nonzero_bias_q": 16,
+     "outputs": 16
+    },
+    {
+     "layer": "fc1",
+     "m0": 1855368170,
+     "shift": 35,
+     "qmax": 1,
+     "nonzero_bias_q": 120,
+     "outputs": 120
+    },
+    {
+     "layer": "fc2",
+     "m0": 1306644187,
+     "shift": 28,
+     "qmax": 127,
+     "nonzero_bias_q": 84,
+     "outputs": 84
+    }
+   ],
+   "e2e": {
+    "gemm_reuse": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_reuse_sw": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_fused": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_implicit": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_ternary": {
+     "images": 10,
+     "exact_logits": true
+    },
+    "gemm_final": {
+     "images": 10,
+     "exact_logits": true
+    }
+   },
+   "ternary_check": {
+    "images": 10000,
+    "exact_logits": true,
+    "activation_values": {
+     "conv2": [
+      0,
+      1
+     ],
+     "fc1": [
+      0,
+      1
+     ],
+     "fc2": [
+      0,
+      1
+     ]
+    },
+    "weight_values": {
+     "conv2": [
+      -1,
+      0,
+      1
+     ],
+     "fc1": [
+      -1,
+      0,
+      1
+     ],
+     "fc2": [
+      -1,
+      0,
+      1
+     ]
+    }
+   }
+  }
+ }
+}

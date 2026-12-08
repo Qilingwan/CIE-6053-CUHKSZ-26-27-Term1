@@ -1,6 +1,7 @@
 """LeNet-5 in numpy with manual backprop and optional fake quantization (STE).
 
-conv1 1->6 5x5 pad2 -> ReLU -> maxpool2   (6x14x14)
+Classic LeNet-5 on a 32x32 canvas (C = 1 for MNIST/Fashion-MNIST, 3 for CIFAR-10):
+conv1 C->6 5x5 -> ReLU -> maxpool2        (6x14x14); 28x28 inputs are zero-padded by 2
 conv2 6->16 5x5     -> ReLU -> maxpool2   (16x5x5 = 400)
 fc1 400->120 ReLU, fc2 120->84 ReLU, fc3 84->10
 
@@ -11,20 +12,27 @@ which is exactly what is sent to the RISC-V simulator.
 """
 import numpy as np
 
-LAYERS = [  # name, type, in, out, kernel, pad
-    ('conv1', 'conv', 1, 6, 5, 2),
-    ('conv2', 'conv', 6, 16, 5, 0),
-    ('fc1', 'fc', 400, 120, 0, 0),
-    ('fc2', 'fc', 120, 84, 0, 0),
-    ('fc3', 'fc', 84, 10, 0, 0),
-]
-NAMES = [l[0] for l in LAYERS]
+def lenet5(in_shape=(1, 28, 28)):
+    """Layer list (name, type, in, out, kernel, pad) for a C x 28 x 28 or C x 32 x 32 input."""
+    C, H, W = in_shape
+    if H != W or H not in (28, 32):
+        raise ValueError(f'Unsupported input shape {in_shape}')
+    return [
+        ('conv1', 'conv', C, 6, 5, (32 - H) // 2),
+        ('conv2', 'conv', 6, 16, 5, 0),
+        ('fc1', 'fc', 400, 120, 0, 0),
+        ('fc2', 'fc', 120, 84, 0, 0),
+        ('fc3', 'fc', 84, 10, 0, 0),
+    ]
 
 
-def init_params(seed=0):
+NAMES = [l[0] for l in lenet5()]
+
+
+def init_params(seed=0, in_shape=(1, 28, 28)):
     rng = np.random.default_rng(seed)
     P = {}
-    for name, t, cin, cout, k, _ in LAYERS:
+    for name, t, cin, cout, k, _ in lenet5(in_shape):
         fan_in = cin * k * k if t == 'conv' else cin
         P[name + '.w'] = (rng.standard_normal((cout, fan_in)) * np.sqrt(2 / fan_in)).astype(np.float32)
         P[name + '.b'] = np.zeros(cout, np.float32)
@@ -107,7 +115,8 @@ def forward(P, x, Q=None, train=False):
     Returns logits, cache, and the float inputs seen by each layer (for calibration)."""
     cache, inputs = {}, {}
     a = x
-    for li, (name, t, cin, cout, k, pad) in enumerate(LAYERS):
+    layers = lenet5(x.shape[1:])
+    for li, (name, t, cin, cout, k, pad) in enumerate(layers):
         if t == 'fc' and a.ndim == 4:
             a = a.reshape(a.shape[0], -1)
         inputs[name] = a
@@ -126,7 +135,7 @@ def forward(P, x, Q=None, train=False):
         else:
             y = a @ w.T + P[name + '.b']
             c['cols'] = a
-        if li < len(LAYERS) - 1:
+        if li < len(layers) - 1:
             c['relu'] = y > 0
             y = y * c['relu']
             if t == 'conv':
@@ -141,10 +150,11 @@ def forward(P, x, Q=None, train=False):
 def backward(P, cache, dlogits, Q=None):
     G = {}
     d = dlogits
-    for li in range(len(LAYERS) - 1, -1, -1):
-        name, t, cin, cout, k, pad = LAYERS[li]
+    layers = lenet5(cache['conv1']['in_shape'][1:])
+    for li in range(len(layers) - 1, -1, -1):
+        name, t, cin, cout, k, pad = layers[li]
         c = cache[name]
-        if li < len(LAYERS) - 1:
+        if li < len(layers) - 1:
             if t == 'conv':
                 d = maxpool_back(d, c['pidx'], c['pre_pool'])
             d = d * c['relu']
@@ -167,7 +177,7 @@ def backward(P, cache, dlogits, Q=None):
             d = dcols.reshape(c['in_shape'])
         if Q is not None:
             d = d * c['amask']
-        if t == 'fc' and LAYERS[li - 1][1] == 'conv':
+        if t == 'fc' and layers[li - 1][1] == 'conv':
             d = d.reshape(-1, 16, 5, 5)
     return G
 

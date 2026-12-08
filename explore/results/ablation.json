@@ -1,4 +1,5 @@
 {
+ "dataset": "mnist",
  "image": 0,
  "label": 7,
  "scalar_opt_cycles": 3208434,
@@ -11,7 +12,7 @@
   "dot": 1,
   "tile_buf_bytes": 2048,
   "requant": 1,
-  "fmap_buf_bytes": 2048
+  "fmap_buf_bytes": 4096
  },
  "configs": {
   "int8": {

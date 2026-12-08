@@ -130,7 +130,8 @@ class ExtensionTests(unittest.TestCase):
     def test_implicit_im2col_exact(self):
         rng = np.random.default_rng(11)
         # (C, H, W, k, pad, N): LeNet conv1/conv2 shapes, odd sizes, Ho*Wo not a multiple of 4
-        for C, H, W, k, pad, N in ((1, 28, 28, 5, 2, 6), (6, 14, 14, 5, 0, 16), (2, 7, 6, 3, 1, 5),
+        for C, H, W, k, pad, N in ((1, 28, 28, 5, 2, 6), (6, 14, 14, 5, 0, 16), (3, 32, 32, 5, 0, 6),
+                                   (2, 7, 6, 3, 1, 5),
                                    (3, 5, 5, 5, 0, 3), (1, 3, 4, 2, 1, 4)):
             for bits in (2, 4, 8):
                 hi = (1 << (bits - 1)) - 1
@@ -142,7 +143,7 @@ class ExtensionTests(unittest.TestCase):
                     for acc in ({}, {'bus_bytes': 3}, {'tile_buf_bytes': 1}):
                         C_, st = run_matmul(A, B, mode, bits, accel_cycles=acc, fmap=fmap)
                         np.testing.assert_array_equal(C_, wrap32(A, B))
-                        if (C, H, W) in ((1, 28, 28), (6, 14, 14)):   # LeNet: the map is far smaller than im2col
+                        if (C, H, W) in ((1, 28, 28), (6, 14, 14), (3, 32, 32)):   # LeNet: the map is far smaller than im2col
                             _, ref = run_matmul(A, B, 'gemm_fused', bits, accel_cycles=acc)
                             self.assertLess(st.mem_rd_bytes, ref.mem_rd_bytes)
 

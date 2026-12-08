@@ -48,7 +48,7 @@ def simulate(E, F, xi, mode):
     """Run one image on the simulator; returns (logits, reference, per-layer cycles)."""
     cycles = {}
     if mode == 'gemm_fused':
-        def mm(A, B, bits, name, rq):
+        def mm(A, B, bits, name, rq, fmap):   # gemm_fused has no implicit im2col
             C, st = run_matmul(A, B, mode, bits, requant=rq)
             cycles[name] = st.cycles
             return C

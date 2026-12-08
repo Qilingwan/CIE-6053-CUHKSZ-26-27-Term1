@@ -1,5 +1,5 @@
 {
- "source_signature": "130eead3e55ada492d08e327901fbf6805f38423eda1a823d834bd36f7adf9b1",
+ "source_signature": "3565ee5dd7ec084ed2ed567c38b2fd345b5d3a997d6a1d2fe436cb3bd48e9225",
  "python": "3.13.18",
  "numpy": "2.5.3",
  "validation_sha256": "f43ccdbb830f150ffbfea200237aaeceea9c88efc1a6352265aab0047cfd8595",
@@ -24,7 +24,7 @@
     ]
    },
    "model_sha256": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
-   "elapsed_seconds": 418.658332236
+   "elapsed_seconds": 482.02282214900015
   },
   "int2": {
    "images": 10000,
@@ -41,7 +41,7 @@
     ]
    },
    "model_sha256": "fa669d6e66da93b77d0c44383a3d846ea632e802c23b7490095a2a37960f5316",
-   "elapsed_seconds": 313.1842834480001
+   "elapsed_seconds": 354.6917456360002
   }
  }
 }

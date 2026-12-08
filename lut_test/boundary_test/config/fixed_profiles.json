@@ -1,0 +1,60 @@
+{
+  "profiles": {
+    "int4": {
+      "bits": 4,
+      "group": 8,
+      "physical_lookup_lanes": 16,
+      "builder_lanes": 4,
+      "max_n": 128
+    },
+    "int2": {
+      "bits": 2,
+      "group": 4,
+      "physical_lookup_lanes": 16,
+      "builder_lanes": 1,
+      "max_n": 128
+    }
+  },
+  "stream_k": 8,
+  "gemm_stream_buffers": 2,
+  "lut_table_buffers": 2,
+  "lut_weight_buffers": 2,
+  "lookup_max_latency": 3,
+  "lookup_pipeline_register_bytes": 176,
+  "max_n": 128,
+  "active_lookup_lanes": 16,
+  "lookup_latency": 1,
+  "lookup_initiation_interval": 1,
+  "memory_budgets": [
+    256,
+    1024,
+    2048,
+    4096
+  ],
+  "dma_period": 16,
+  "dma_phases": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "retuned": false,
+  "variant_order": [
+    "none",
+    "fc1",
+    "fc2",
+    "both"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "gemm_scratch": "Logical concurrent A-word read + B-word read + one DMA write into a different slot; physical bank/port mapping unverified",
+  "lut_tables": "Two independent tables; lookup max16 reads/cycle on consumer table, builder fixed1/4 generated sums and writes on other table",
+  "arena_repartition": "Only after task completion; storage count is logical reservation, not implementation area",
+  "external_bus": "One beat per cycle after deterministic DMA arbitration",
+  "no_replication_assumed": true,
+  "physical_port_timing_verified": false
+}

@@ -1,0 +1,441 @@
+{
+  "oat_first": true,
+  "scenarios": [
+    {
+      "id": "S000",
+      "family": "reference",
+      "factor": "default",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S001",
+      "family": "oat",
+      "factor": "bus",
+      "conditions": {
+        "bus": 8,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S002",
+      "family": "oat",
+      "factor": "bus",
+      "conditions": {
+        "bus": 16,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S003",
+      "family": "oat",
+      "factor": "dma",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 25,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S004",
+      "family": "oat",
+      "factor": "dma",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 25,
+        "pattern": "burst",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S005",
+      "family": "oat",
+      "factor": "dma",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 50,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S006",
+      "family": "oat",
+      "factor": "dma",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 50,
+        "pattern": "burst",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S007",
+      "family": "oat",
+      "factor": "budget",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 256,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S008",
+      "family": "oat",
+      "factor": "budget",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 1024,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S009",
+      "family": "oat",
+      "factor": "budget",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 2048,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S010",
+      "family": "oat",
+      "factor": "ports",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 4,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S011",
+      "family": "oat",
+      "factor": "ports",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 8,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S012",
+      "family": "oat",
+      "factor": "latency",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 2,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S013",
+      "family": "oat",
+      "factor": "latency",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 3,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S014",
+      "family": "oat",
+      "factor": "strategy",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "serial",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S015",
+      "family": "oat",
+      "factor": "strategy",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 0,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "weight",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S016",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 25,
+        "pattern": "burst",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 2,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S017",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 50,
+        "pattern": "burst",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 3,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S018",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 16,
+        "dma_percent": 50,
+        "pattern": "burst",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S019",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 8,
+        "dma_percent": 25,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 1024,
+        "ports": 16,
+        "latency": 2,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S020",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 8,
+        "dma_percent": 50,
+        "pattern": "burst",
+        "phase": 0,
+        "budget": 2048,
+        "ports": 8,
+        "latency": 3,
+        "strategy": "weight",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S021",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 25,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 4,
+        "latency": 3,
+        "strategy": "serial",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S022",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 16,
+        "dma_percent": 25,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 8,
+        "latency": 2,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S023",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 8,
+        "dma_percent": 50,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 16,
+        "latency": 1,
+        "strategy": "build",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S024",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 16,
+        "dma_percent": 50,
+        "pattern": "burst",
+        "phase": 0,
+        "budget": 1024,
+        "ports": 4,
+        "latency": 3,
+        "strategy": "serial",
+        "ii": 1
+      }
+    },
+    {
+      "id": "S025",
+      "family": "combination",
+      "factor": "representative_boundary",
+      "conditions": {
+        "bus": 4,
+        "dma_percent": 50,
+        "pattern": "spread",
+        "phase": 0,
+        "budget": 4096,
+        "ports": 8,
+        "latency": 2,
+        "strategy": "weight",
+        "ii": 1
+      }
+    }
+  ],
+  "dma_phases": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "retuned": false,
+  "selected_combinations": "10 predefined representative boundaries, not Cartesian product"
+}

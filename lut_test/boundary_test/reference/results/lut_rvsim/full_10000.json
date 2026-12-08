@@ -1,0 +1,6000 @@
+{
+  "schema_version": 1,
+  "python": "3.11.18",
+  "numpy": "2.1.3",
+  "bus_bytes": 4,
+  "source_sha256": {
+    "rvsim/__init__.py": "03393cb220d5ae0cf1b11327430f199f3f9f6a8733e925eb29d89f6fbb487a0b",
+    "rvsim/accel.py": "8f807cd6f5561237e14e10e4be75aac5298a2a272a844a1d9da308fe341f8660",
+    "rvsim/assembler.py": "cea3176b1779661e71ad632bd9c51b119db86f80e3da1f32a764cff95910c9d2",
+    "rvsim/kernels.py": "9b89e9db969b89ef2841199acc6a46e2bd38609dbf39670870cf620b964ab006",
+    "rvsim/lut.py": "01c0a19007dc82712e0edb085377f5e90613673d83dfaa103b601b1fa1e66772",
+    "rvsim/rv32.py": "7ff10ca8509aaaddf0d91671596270d2d1a380bc26636ccc128840d566f9d520",
+    "lenet/__init__.py": "586300f780f9c392baca607081379e799878cb20f9ef8f79fb231451a7bcfddb",
+    "lenet/data.py": "7a034d29d0e859900b327d5fc88f57381ca47e2a75a39b11a3227bc6cd47315e",
+    "lenet/model.py": "636a3123cd92a76628d2cfca5d13327403d5fcd347152274dee4361baf5f1a3c",
+    "lenet/quant.py": "a7515f14758350a3fe6d0a21ec58d2dfbf8afdf673f6fce720377cd511c163a0",
+    "demos/__init__.py": "cb6f3a98284eb32816c20ae1acc683a3959050db07c033c09a5bf4262b31ffec",
+    "demos/analyze_lut_experiments.py": "12486b4b46a6da9aa48d0224acb35dd6c1a49b2ae5279a38831c7faa04154d42",
+    "demos/lut_feasibility.py": "651e85072b46ac1971b68c19536bfb4a0d9f484c256e909ae9f1a17620bc9b0d",
+    "demos/run_lut_demo.py": "085173a4fb2616b13616a2bad76a171d3919fddb2a7edb4787d8d1b2ee42ac64",
+    "demos/run_lut_experiments.py": "9fa4039af92c1c2ae4125624b3e9a89e41322cf62d89f858f1ccc3a33430bc8b",
+    "demos/run_lut_rvsim.py": "a041fc7ab62d1188ee558cce4afb9e5e67f65f3f3471d7d23ca8d7d3d47dbe33"
+  },
+  "dataset_sha256": {
+    "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+    "t10k-labels-idx1-ubyte.gz": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  "assembly": "li t0, 32768\nlut.run t0\necall\n",
+  "machine_code_hex": "b7820000938202007780020873000000",
+  "scope": "Actual RV32 LUT instruction on FC1/FC2; task-scheduled abstract hardware timing, not RTL or equal-area",
+  "configs": {
+    "int4": {
+      "images": 10000,
+      "full_test_set": true,
+      "correct": 9874,
+      "accuracy": 0.9874,
+      "exact_logits": true,
+      "integer_outputs_checked": 2040000,
+      "model_sha256": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4",
+      "layers": {
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "baseline": {
+            "cycles": 7025,
+            "instret": 75,
+            "mem_rd_bytes": 27200,
+            "mem_wr_bytes": 512,
+            "mem_rd_ops": 6800,
+            "mem_wr_ops": 128,
+            "by_class": {
+              "alu": 47,
+              "gemm_set": 1,
+              "mul": 1,
+              "gemm_cal": 8,
+              "gemm_wb": 8,
+              "branch": 9,
+              "system": 1
+            }
+          },
+          "simulated": {
+            "cycles": 6322,
+            "instret": 4,
+            "mem_rd_bytes": 24240,
+            "mem_wr_bytes": 480,
+            "mem_rd_ops": 6060,
+            "mem_wr_ops": 120,
+            "by_class": {
+              "alu": 2,
+              "lut_run": 1,
+              "system": 1
+            }
+          },
+          "device": {
+            "profile": {
+              "bits": 4,
+              "group": 8,
+              "ports": 16,
+              "builders": 4
+            },
+            "K": 400,
+            "N": 120,
+            "core_cycles": 6308,
+            "descriptor_launch_cycles": 11,
+            "instruction_cycles": 6319,
+            "table_bytes": 512,
+            "accumulator_bytes": 480,
+            "activation_buffer_bytes": 4,
+            "weight_buffer_bytes": 960,
+            "local_state_bytes": 1956,
+            "useful_products": 48000,
+            "lookups": 24000,
+            "subset_additions": 12350,
+            "service_cycles": {
+              "control": 102,
+              "activation_load": 50,
+              "build": 3650,
+              "weight_load": 6000,
+              "lookup_accumulate": 1800,
+              "writeback": 120
+            },
+            "scope": "blocking instruction, internal task-scheduled pipeline; not RTL"
+          },
+          "analyzed_core_cycles": 6308,
+          "sample_events": [
+            {
+              "kind": "control",
+              "resource": "control",
+              "start": 0,
+              "end": 102,
+              "group": -1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 102,
+              "end": 103,
+              "group": 0
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 103,
+              "end": 176,
+              "group": 0
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 103,
+              "end": 223,
+              "group": 0
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 223,
+              "end": 259,
+              "group": 0
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 223,
+              "end": 224,
+              "group": 1
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 224,
+              "end": 297,
+              "group": 1
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 224,
+              "end": 344,
+              "group": 1
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 344,
+              "end": 380,
+              "group": 1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 344,
+              "end": 345,
+              "group": 2
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 345,
+              "end": 418,
+              "group": 2
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 345,
+              "end": 465,
+              "group": 2
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 465,
+              "end": 501,
+              "group": 2
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 465,
+              "end": 466,
+              "group": 3
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 466,
+              "end": 539,
+              "group": 3
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 466,
+              "end": 586,
+              "group": 3
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 586,
+              "end": 622,
+              "group": 3
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 586,
+              "end": 587,
+              "group": 4
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 587,
+              "end": 660,
+              "group": 4
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 587,
+              "end": 707,
+              "group": 4
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 707,
+              "end": 743,
+              "group": 4
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 707,
+              "end": 708,
+              "group": 5
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 708,
+              "end": 781,
+              "group": 5
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 708,
+              "end": 828,
+              "group": 5
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 828,
+              "end": 864,
+              "group": 5
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 828,
+              "end": 829,
+              "group": 6
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 829,
+              "end": 902,
+              "group": 6
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 829,
+              "end": 949,
+              "group": 6
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 949,
+              "end": 985,
+              "group": 6
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 949,
+              "end": 950,
+              "group": 7
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 950,
+              "end": 1023,
+              "group": 7
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 950,
+              "end": 1070,
+              "group": 7
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1070,
+              "end": 1106,
+              "group": 7
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1070,
+              "end": 1071,
+              "group": 8
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1071,
+              "end": 1144,
+              "group": 8
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1071,
+              "end": 1191,
+              "group": 8
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1191,
+              "end": 1227,
+              "group": 8
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1191,
+              "end": 1192,
+              "group": 9
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1192,
+              "end": 1265,
+              "group": 9
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1192,
+              "end": 1312,
+              "group": 9
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1312,
+              "end": 1348,
+              "group": 9
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1312,
+              "end": 1313,
+              "group": 10
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1313,
+              "end": 1386,
+              "group": 10
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1313,
+              "end": 1433,
+              "group": 10
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1433,
+              "end": 1469,
+              "group": 10
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1433,
+              "end": 1434,
+              "group": 11
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1434,
+              "end": 1507,
+              "group": 11
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1434,
+              "end": 1554,
+              "group": 11
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1554,
+              "end": 1590,
+              "group": 11
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1554,
+              "end": 1555,
+              "group": 12
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1555,
+              "end": 1628,
+              "group": 12
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1555,
+              "end": 1675,
+              "group": 12
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1675,
+              "end": 1711,
+              "group": 12
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1675,
+              "end": 1676,
+              "group": 13
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1676,
+              "end": 1749,
+              "group": 13
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1676,
+              "end": 1796,
+              "group": 13
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1796,
+              "end": 1832,
+              "group": 13
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1796,
+              "end": 1797,
+              "group": 14
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1797,
+              "end": 1870,
+              "group": 14
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1797,
+              "end": 1917,
+              "group": 14
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1917,
+              "end": 1953,
+              "group": 14
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1917,
+              "end": 1918,
+              "group": 15
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1918,
+              "end": 1991,
+              "group": 15
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1918,
+              "end": 2038,
+              "group": 15
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2038,
+              "end": 2074,
+              "group": 15
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2038,
+              "end": 2039,
+              "group": 16
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2039,
+              "end": 2112,
+              "group": 16
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2039,
+              "end": 2159,
+              "group": 16
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2159,
+              "end": 2195,
+              "group": 16
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2159,
+              "end": 2160,
+              "group": 17
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2160,
+              "end": 2233,
+              "group": 17
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2160,
+              "end": 2280,
+              "group": 17
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2280,
+              "end": 2316,
+              "group": 17
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2280,
+              "end": 2281,
+              "group": 18
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2281,
+              "end": 2354,
+              "group": 18
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2281,
+              "end": 2401,
+              "group": 18
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2401,
+              "end": 2437,
+              "group": 18
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2401,
+              "end": 2402,
+              "group": 19
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2402,
+              "end": 2475,
+              "group": 19
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2402,
+              "end": 2522,
+              "group": 19
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2522,
+              "end": 2558,
+              "group": 19
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2522,
+              "end": 2523,
+              "group": 20
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2523,
+              "end": 2596,
+              "group": 20
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2523,
+              "end": 2643,
+              "group": 20
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2643,
+              "end": 2679,
+              "group": 20
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2643,
+              "end": 2644,
+              "group": 21
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2644,
+              "end": 2717,
+              "group": 21
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2644,
+              "end": 2764,
+              "group": 21
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2764,
+              "end": 2800,
+              "group": 21
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2764,
+              "end": 2765,
+              "group": 22
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2765,
+              "end": 2838,
+              "group": 22
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2765,
+              "end": 2885,
+              "group": 22
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2885,
+              "end": 2921,
+              "group": 22
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2885,
+              "end": 2886,
+              "group": 23
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2886,
+              "end": 2959,
+              "group": 23
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2886,
+              "end": 3006,
+              "group": 23
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3006,
+              "end": 3042,
+              "group": 23
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3006,
+              "end": 3007,
+              "group": 24
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3007,
+              "end": 3080,
+              "group": 24
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3007,
+              "end": 3127,
+              "group": 24
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3127,
+              "end": 3163,
+              "group": 24
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3127,
+              "end": 3128,
+              "group": 25
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3128,
+              "end": 3201,
+              "group": 25
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3128,
+              "end": 3248,
+              "group": 25
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3248,
+              "end": 3284,
+              "group": 25
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3248,
+              "end": 3249,
+              "group": 26
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3249,
+              "end": 3322,
+              "group": 26
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3249,
+              "end": 3369,
+              "group": 26
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3369,
+              "end": 3405,
+              "group": 26
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3369,
+              "end": 3370,
+              "group": 27
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3370,
+              "end": 3443,
+              "group": 27
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3370,
+              "end": 3490,
+              "group": 27
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3490,
+              "end": 3526,
+              "group": 27
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3490,
+              "end": 3491,
+              "group": 28
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3491,
+              "end": 3564,
+              "group": 28
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3491,
+              "end": 3611,
+              "group": 28
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3611,
+              "end": 3647,
+              "group": 28
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3611,
+              "end": 3612,
+              "group": 29
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3612,
+              "end": 3685,
+              "group": 29
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3612,
+              "end": 3732,
+              "group": 29
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3732,
+              "end": 3768,
+              "group": 29
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3732,
+              "end": 3733,
+              "group": 30
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3733,
+              "end": 3806,
+              "group": 30
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3733,
+              "end": 3853,
+              "group": 30
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3853,
+              "end": 3889,
+              "group": 30
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3853,
+              "end": 3854,
+              "group": 31
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3854,
+              "end": 3927,
+              "group": 31
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3854,
+              "end": 3974,
+              "group": 31
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3974,
+              "end": 4010,
+              "group": 31
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3974,
+              "end": 3975,
+              "group": 32
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3975,
+              "end": 4048,
+              "group": 32
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3975,
+              "end": 4095,
+              "group": 32
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4095,
+              "end": 4131,
+              "group": 32
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4095,
+              "end": 4096,
+              "group": 33
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4096,
+              "end": 4169,
+              "group": 33
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4096,
+              "end": 4216,
+              "group": 33
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4216,
+              "end": 4252,
+              "group": 33
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4216,
+              "end": 4217,
+              "group": 34
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4217,
+              "end": 4290,
+              "group": 34
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4217,
+              "end": 4337,
+              "group": 34
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4337,
+              "end": 4373,
+              "group": 34
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4337,
+              "end": 4338,
+              "group": 35
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4338,
+              "end": 4411,
+              "group": 35
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4338,
+              "end": 4458,
+              "group": 35
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4458,
+              "end": 4494,
+              "group": 35
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4458,
+              "end": 4459,
+              "group": 36
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4459,
+              "end": 4532,
+              "group": 36
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4459,
+              "end": 4579,
+              "group": 36
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4579,
+              "end": 4615,
+              "group": 36
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4579,
+              "end": 4580,
+              "group": 37
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4580,
+              "end": 4653,
+              "group": 37
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4580,
+              "end": 4700,
+              "group": 37
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4700,
+              "end": 4736,
+              "group": 37
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4700,
+              "end": 4701,
+              "group": 38
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4701,
+              "end": 4774,
+              "group": 38
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4701,
+              "end": 4821,
+              "group": 38
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4821,
+              "end": 4857,
+              "group": 38
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4821,
+              "end": 4822,
+              "group": 39
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4822,
+              "end": 4895,
+              "group": 39
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4822,
+              "end": 4942,
+              "group": 39
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 4942,
+              "end": 4978,
+              "group": 39
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 4942,
+              "end": 4943,
+              "group": 40
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 4943,
+              "end": 5016,
+              "group": 40
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 4943,
+              "end": 5063,
+              "group": 40
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5063,
+              "end": 5099,
+              "group": 40
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5063,
+              "end": 5064,
+              "group": 41
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5064,
+              "end": 5137,
+              "group": 41
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5064,
+              "end": 5184,
+              "group": 41
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5184,
+              "end": 5220,
+              "group": 41
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5184,
+              "end": 5185,
+              "group": 42
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5185,
+              "end": 5258,
+              "group": 42
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5185,
+              "end": 5305,
+              "group": 42
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5305,
+              "end": 5341,
+              "group": 42
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5305,
+              "end": 5306,
+              "group": 43
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5306,
+              "end": 5379,
+              "group": 43
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5306,
+              "end": 5426,
+              "group": 43
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5426,
+              "end": 5462,
+              "group": 43
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5426,
+              "end": 5427,
+              "group": 44
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5427,
+              "end": 5500,
+              "group": 44
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5427,
+              "end": 5547,
+              "group": 44
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5547,
+              "end": 5583,
+              "group": 44
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5547,
+              "end": 5548,
+              "group": 45
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5548,
+              "end": 5621,
+              "group": 45
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5548,
+              "end": 5668,
+              "group": 45
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5668,
+              "end": 5704,
+              "group": 45
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5668,
+              "end": 5669,
+              "group": 46
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5669,
+              "end": 5742,
+              "group": 46
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5669,
+              "end": 5789,
+              "group": 46
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5789,
+              "end": 5825,
+              "group": 46
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5789,
+              "end": 5790,
+              "group": 47
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5790,
+              "end": 5863,
+              "group": 47
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5790,
+              "end": 5910,
+              "group": 47
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 5910,
+              "end": 5946,
+              "group": 47
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 5910,
+              "end": 5911,
+              "group": 48
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 5911,
+              "end": 5984,
+              "group": 48
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 5911,
+              "end": 6031,
+              "group": 48
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 6031,
+              "end": 6067,
+              "group": 48
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 6031,
+              "end": 6032,
+              "group": 49
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 6032,
+              "end": 6105,
+              "group": 49
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 6032,
+              "end": 6152,
+              "group": 49
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 6152,
+              "end": 6188,
+              "group": 49
+            },
+            {
+              "kind": "writeback",
+              "resource": "bus",
+              "start": 6188,
+              "end": 6308,
+              "group": -1
+            }
+          ]
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "baseline": {
+            "cycles": 1704,
+            "instret": 62,
+            "mem_rd_bytes": 6120,
+            "mem_wr_bytes": 384,
+            "mem_rd_ops": 1530,
+            "mem_wr_ops": 96,
+            "by_class": {
+              "alu": 40,
+              "gemm_set": 1,
+              "mul": 1,
+              "gemm_cal": 6,
+              "gemm_wb": 6,
+              "branch": 7,
+              "system": 1
+            }
+          },
+          "simulated": {
+            "cycles": 1433,
+            "instret": 4,
+            "mem_rd_bytes": 5140,
+            "mem_wr_bytes": 336,
+            "mem_rd_ops": 1285,
+            "mem_wr_ops": 84,
+            "by_class": {
+              "alu": 2,
+              "lut_run": 1,
+              "system": 1
+            }
+          },
+          "device": {
+            "profile": {
+              "bits": 4,
+              "group": 8,
+              "ports": 16,
+              "builders": 4
+            },
+            "K": 120,
+            "N": 84,
+            "core_cycles": 1419,
+            "descriptor_launch_cycles": 11,
+            "instruction_cycles": 1430,
+            "table_bytes": 512,
+            "accumulator_bytes": 336,
+            "activation_buffer_bytes": 4,
+            "weight_buffer_bytes": 672,
+            "local_state_bytes": 1524,
+            "useful_products": 10080,
+            "lookups": 5040,
+            "subset_additions": 3705,
+            "service_cycles": {
+              "control": 32,
+              "activation_load": 15,
+              "build": 1095,
+              "weight_load": 1260,
+              "lookup_accumulate": 420,
+              "writeback": 84
+            },
+            "scope": "blocking instruction, internal task-scheduled pipeline; not RTL"
+          },
+          "analyzed_core_cycles": 1419,
+          "sample_events": [
+            {
+              "kind": "control",
+              "resource": "control",
+              "start": 0,
+              "end": 32,
+              "group": -1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 32,
+              "end": 33,
+              "group": 0
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 33,
+              "end": 106,
+              "group": 0
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 33,
+              "end": 117,
+              "group": 0
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 117,
+              "end": 145,
+              "group": 0
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 117,
+              "end": 118,
+              "group": 1
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 118,
+              "end": 191,
+              "group": 1
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 118,
+              "end": 202,
+              "group": 1
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 202,
+              "end": 230,
+              "group": 1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 202,
+              "end": 203,
+              "group": 2
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 203,
+              "end": 276,
+              "group": 2
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 203,
+              "end": 287,
+              "group": 2
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 287,
+              "end": 315,
+              "group": 2
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 287,
+              "end": 288,
+              "group": 3
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 288,
+              "end": 361,
+              "group": 3
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 288,
+              "end": 372,
+              "group": 3
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 372,
+              "end": 400,
+              "group": 3
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 372,
+              "end": 373,
+              "group": 4
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 373,
+              "end": 446,
+              "group": 4
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 373,
+              "end": 457,
+              "group": 4
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 457,
+              "end": 485,
+              "group": 4
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 457,
+              "end": 458,
+              "group": 5
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 458,
+              "end": 531,
+              "group": 5
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 458,
+              "end": 542,
+              "group": 5
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 542,
+              "end": 570,
+              "group": 5
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 542,
+              "end": 543,
+              "group": 6
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 543,
+              "end": 616,
+              "group": 6
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 543,
+              "end": 627,
+              "group": 6
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 627,
+              "end": 655,
+              "group": 6
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 627,
+              "end": 628,
+              "group": 7
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 628,
+              "end": 701,
+              "group": 7
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 628,
+              "end": 712,
+              "group": 7
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 712,
+              "end": 740,
+              "group": 7
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 712,
+              "end": 713,
+              "group": 8
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 713,
+              "end": 786,
+              "group": 8
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 713,
+              "end": 797,
+              "group": 8
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 797,
+              "end": 825,
+              "group": 8
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 797,
+              "end": 798,
+              "group": 9
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 798,
+              "end": 871,
+              "group": 9
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 798,
+              "end": 882,
+              "group": 9
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 882,
+              "end": 910,
+              "group": 9
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 882,
+              "end": 883,
+              "group": 10
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 883,
+              "end": 956,
+              "group": 10
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 883,
+              "end": 967,
+              "group": 10
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 967,
+              "end": 995,
+              "group": 10
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 967,
+              "end": 968,
+              "group": 11
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 968,
+              "end": 1041,
+              "group": 11
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 968,
+              "end": 1052,
+              "group": 11
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1052,
+              "end": 1080,
+              "group": 11
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1052,
+              "end": 1053,
+              "group": 12
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1053,
+              "end": 1126,
+              "group": 12
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1053,
+              "end": 1137,
+              "group": 12
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1137,
+              "end": 1165,
+              "group": 12
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1137,
+              "end": 1138,
+              "group": 13
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1138,
+              "end": 1211,
+              "group": 13
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1138,
+              "end": 1222,
+              "group": 13
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1222,
+              "end": 1250,
+              "group": 13
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1222,
+              "end": 1223,
+              "group": 14
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1223,
+              "end": 1296,
+              "group": 14
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1223,
+              "end": 1307,
+              "group": 14
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1307,
+              "end": 1335,
+              "group": 14
+            },
+            {
+              "kind": "writeback",
+              "resource": "bus",
+              "start": 1335,
+              "end": 1419,
+              "group": -1
+            }
+          ]
+        }
+      },
+      "layer_cycle_values": {
+        "fc1": [
+          6322
+        ],
+        "fc2": [
+          1433
+        ]
+      },
+      "e2e": [
+        {
+          "image": 3,
+          "label": 0,
+          "prediction": 0,
+          "exact_logits": true
+        },
+        {
+          "image": 2,
+          "label": 1,
+          "prediction": 1,
+          "exact_logits": true
+        },
+        {
+          "image": 1,
+          "label": 2,
+          "prediction": 2,
+          "exact_logits": true
+        },
+        {
+          "image": 18,
+          "label": 3,
+          "prediction": 3,
+          "exact_logits": true
+        },
+        {
+          "image": 4,
+          "label": 4,
+          "prediction": 4,
+          "exact_logits": true
+        },
+        {
+          "image": 8,
+          "label": 5,
+          "prediction": 5,
+          "exact_logits": true
+        },
+        {
+          "image": 11,
+          "label": 6,
+          "prediction": 6,
+          "exact_logits": true
+        },
+        {
+          "image": 0,
+          "label": 7,
+          "prediction": 7,
+          "exact_logits": true
+        },
+        {
+          "image": 61,
+          "label": 8,
+          "prediction": 8,
+          "exact_logits": true
+        },
+        {
+          "image": 7,
+          "label": 9,
+          "prediction": 9,
+          "exact_logits": true
+        }
+      ],
+      "baseline_matmul_cycles": 58029,
+      "lut_matmul_cycles": 57055,
+      "cycle_reduction": 0.0167847110927295,
+      "elapsed_seconds": 212.0954238998238
+    },
+    "int2": {
+      "images": 10000,
+      "full_test_set": true,
+      "correct": 9627,
+      "accuracy": 0.9627,
+      "exact_logits": true,
+      "integer_outputs_checked": 2040000,
+      "model_sha256": "fa669d6e66da93b77d0c44383a3d846ea632e802c23b7490095a2a37960f5316",
+      "layers": {
+        "fc1": {
+          "shape": [
+            1,
+            400,
+            120
+          ],
+          "baseline": {
+            "cycles": 3624,
+            "instret": 74,
+            "mem_rd_bytes": 13600,
+            "mem_wr_bytes": 512,
+            "mem_rd_ops": 3400,
+            "mem_wr_ops": 128,
+            "by_class": {
+              "alu": 46,
+              "gemm_set": 1,
+              "mul": 1,
+              "gemm_cal": 8,
+              "gemm_wb": 8,
+              "branch": 9,
+              "system": 1
+            }
+          },
+          "simulated": {
+            "cycles": 3454,
+            "instret": 4,
+            "mem_rd_bytes": 12140,
+            "mem_wr_bytes": 480,
+            "mem_rd_ops": 3110,
+            "mem_wr_ops": 120,
+            "by_class": {
+              "alu": 2,
+              "lut_run": 1,
+              "system": 1
+            }
+          },
+          "device": {
+            "profile": {
+              "bits": 2,
+              "group": 4,
+              "ports": 16,
+              "builders": 1
+            },
+            "K": 400,
+            "N": 120,
+            "core_cycles": 3440,
+            "descriptor_launch_cycles": 11,
+            "instruction_cycles": 3451,
+            "table_bytes": 32,
+            "accumulator_bytes": 480,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 240,
+            "local_state_bytes": 753,
+            "useful_products": 48000,
+            "lookups": 24000,
+            "subset_additions": 1100,
+            "service_cycles": {
+              "control": 202,
+              "activation_load": 100,
+              "build": 1600,
+              "weight_load": 3000,
+              "lookup_accumulate": 1800,
+              "writeback": 120
+            },
+            "scope": "blocking instruction, internal task-scheduled pipeline; not RTL"
+          },
+          "analyzed_core_cycles": 3440,
+          "sample_events": [
+            {
+              "kind": "control",
+              "resource": "control",
+              "start": 0,
+              "end": 202,
+              "group": -1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 202,
+              "end": 203,
+              "group": 0
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 203,
+              "end": 219,
+              "group": 0
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 203,
+              "end": 233,
+              "group": 0
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 233,
+              "end": 251,
+              "group": 0
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 233,
+              "end": 234,
+              "group": 1
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 234,
+              "end": 250,
+              "group": 1
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 234,
+              "end": 264,
+              "group": 1
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 264,
+              "end": 282,
+              "group": 1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 264,
+              "end": 265,
+              "group": 2
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 265,
+              "end": 281,
+              "group": 2
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 265,
+              "end": 295,
+              "group": 2
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 295,
+              "end": 313,
+              "group": 2
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 295,
+              "end": 296,
+              "group": 3
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 296,
+              "end": 312,
+              "group": 3
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 296,
+              "end": 326,
+              "group": 3
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 326,
+              "end": 344,
+              "group": 3
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 326,
+              "end": 327,
+              "group": 4
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 327,
+              "end": 343,
+              "group": 4
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 327,
+              "end": 357,
+              "group": 4
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 357,
+              "end": 375,
+              "group": 4
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 357,
+              "end": 358,
+              "group": 5
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 358,
+              "end": 374,
+              "group": 5
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 358,
+              "end": 388,
+              "group": 5
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 388,
+              "end": 406,
+              "group": 5
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 388,
+              "end": 389,
+              "group": 6
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 389,
+              "end": 405,
+              "group": 6
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 389,
+              "end": 419,
+              "group": 6
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 419,
+              "end": 437,
+              "group": 6
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 419,
+              "end": 420,
+              "group": 7
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 420,
+              "end": 436,
+              "group": 7
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 420,
+              "end": 450,
+              "group": 7
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 450,
+              "end": 468,
+              "group": 7
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 450,
+              "end": 451,
+              "group": 8
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 451,
+              "end": 467,
+              "group": 8
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 451,
+              "end": 481,
+              "group": 8
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 481,
+              "end": 499,
+              "group": 8
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 481,
+              "end": 482,
+              "group": 9
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 482,
+              "end": 498,
+              "group": 9
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 482,
+              "end": 512,
+              "group": 9
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 512,
+              "end": 530,
+              "group": 9
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 512,
+              "end": 513,
+              "group": 10
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 513,
+              "end": 529,
+              "group": 10
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 513,
+              "end": 543,
+              "group": 10
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 543,
+              "end": 561,
+              "group": 10
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 543,
+              "end": 544,
+              "group": 11
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 544,
+              "end": 560,
+              "group": 11
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 544,
+              "end": 574,
+              "group": 11
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 574,
+              "end": 592,
+              "group": 11
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 574,
+              "end": 575,
+              "group": 12
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 575,
+              "end": 591,
+              "group": 12
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 575,
+              "end": 605,
+              "group": 12
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 605,
+              "end": 623,
+              "group": 12
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 605,
+              "end": 606,
+              "group": 13
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 606,
+              "end": 622,
+              "group": 13
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 606,
+              "end": 636,
+              "group": 13
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 636,
+              "end": 654,
+              "group": 13
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 636,
+              "end": 637,
+              "group": 14
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 637,
+              "end": 653,
+              "group": 14
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 637,
+              "end": 667,
+              "group": 14
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 667,
+              "end": 685,
+              "group": 14
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 667,
+              "end": 668,
+              "group": 15
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 668,
+              "end": 684,
+              "group": 15
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 668,
+              "end": 698,
+              "group": 15
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 698,
+              "end": 716,
+              "group": 15
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 698,
+              "end": 699,
+              "group": 16
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 699,
+              "end": 715,
+              "group": 16
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 699,
+              "end": 729,
+              "group": 16
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 729,
+              "end": 747,
+              "group": 16
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 729,
+              "end": 730,
+              "group": 17
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 730,
+              "end": 746,
+              "group": 17
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 730,
+              "end": 760,
+              "group": 17
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 760,
+              "end": 778,
+              "group": 17
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 760,
+              "end": 761,
+              "group": 18
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 761,
+              "end": 777,
+              "group": 18
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 761,
+              "end": 791,
+              "group": 18
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 791,
+              "end": 809,
+              "group": 18
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 791,
+              "end": 792,
+              "group": 19
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 792,
+              "end": 808,
+              "group": 19
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 792,
+              "end": 822,
+              "group": 19
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 822,
+              "end": 840,
+              "group": 19
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 822,
+              "end": 823,
+              "group": 20
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 823,
+              "end": 839,
+              "group": 20
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 823,
+              "end": 853,
+              "group": 20
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 853,
+              "end": 871,
+              "group": 20
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 853,
+              "end": 854,
+              "group": 21
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 854,
+              "end": 870,
+              "group": 21
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 854,
+              "end": 884,
+              "group": 21
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 884,
+              "end": 902,
+              "group": 21
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 884,
+              "end": 885,
+              "group": 22
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 885,
+              "end": 901,
+              "group": 22
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 885,
+              "end": 915,
+              "group": 22
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 915,
+              "end": 933,
+              "group": 22
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 915,
+              "end": 916,
+              "group": 23
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 916,
+              "end": 932,
+              "group": 23
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 916,
+              "end": 946,
+              "group": 23
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 946,
+              "end": 964,
+              "group": 23
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 946,
+              "end": 947,
+              "group": 24
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 947,
+              "end": 963,
+              "group": 24
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 947,
+              "end": 977,
+              "group": 24
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 977,
+              "end": 995,
+              "group": 24
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 977,
+              "end": 978,
+              "group": 25
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 978,
+              "end": 994,
+              "group": 25
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 978,
+              "end": 1008,
+              "group": 25
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1008,
+              "end": 1026,
+              "group": 25
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1008,
+              "end": 1009,
+              "group": 26
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1009,
+              "end": 1025,
+              "group": 26
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1009,
+              "end": 1039,
+              "group": 26
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1039,
+              "end": 1057,
+              "group": 26
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1039,
+              "end": 1040,
+              "group": 27
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1040,
+              "end": 1056,
+              "group": 27
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1040,
+              "end": 1070,
+              "group": 27
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1070,
+              "end": 1088,
+              "group": 27
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1070,
+              "end": 1071,
+              "group": 28
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1071,
+              "end": 1087,
+              "group": 28
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1071,
+              "end": 1101,
+              "group": 28
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1101,
+              "end": 1119,
+              "group": 28
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1101,
+              "end": 1102,
+              "group": 29
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1102,
+              "end": 1118,
+              "group": 29
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1102,
+              "end": 1132,
+              "group": 29
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1132,
+              "end": 1150,
+              "group": 29
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1132,
+              "end": 1133,
+              "group": 30
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1133,
+              "end": 1149,
+              "group": 30
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1133,
+              "end": 1163,
+              "group": 30
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1163,
+              "end": 1181,
+              "group": 30
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1163,
+              "end": 1164,
+              "group": 31
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1164,
+              "end": 1180,
+              "group": 31
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1164,
+              "end": 1194,
+              "group": 31
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1194,
+              "end": 1212,
+              "group": 31
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1194,
+              "end": 1195,
+              "group": 32
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1195,
+              "end": 1211,
+              "group": 32
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1195,
+              "end": 1225,
+              "group": 32
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1225,
+              "end": 1243,
+              "group": 32
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1225,
+              "end": 1226,
+              "group": 33
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1226,
+              "end": 1242,
+              "group": 33
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1226,
+              "end": 1256,
+              "group": 33
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1256,
+              "end": 1274,
+              "group": 33
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1256,
+              "end": 1257,
+              "group": 34
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1257,
+              "end": 1273,
+              "group": 34
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1257,
+              "end": 1287,
+              "group": 34
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1287,
+              "end": 1305,
+              "group": 34
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1287,
+              "end": 1288,
+              "group": 35
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1288,
+              "end": 1304,
+              "group": 35
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1288,
+              "end": 1318,
+              "group": 35
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1318,
+              "end": 1336,
+              "group": 35
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1318,
+              "end": 1319,
+              "group": 36
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1319,
+              "end": 1335,
+              "group": 36
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1319,
+              "end": 1349,
+              "group": 36
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1349,
+              "end": 1367,
+              "group": 36
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1349,
+              "end": 1350,
+              "group": 37
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1350,
+              "end": 1366,
+              "group": 37
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1350,
+              "end": 1380,
+              "group": 37
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1380,
+              "end": 1398,
+              "group": 37
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1380,
+              "end": 1381,
+              "group": 38
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1381,
+              "end": 1397,
+              "group": 38
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1381,
+              "end": 1411,
+              "group": 38
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1411,
+              "end": 1429,
+              "group": 38
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1411,
+              "end": 1412,
+              "group": 39
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1412,
+              "end": 1428,
+              "group": 39
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1412,
+              "end": 1442,
+              "group": 39
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1442,
+              "end": 1460,
+              "group": 39
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1442,
+              "end": 1443,
+              "group": 40
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1443,
+              "end": 1459,
+              "group": 40
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1443,
+              "end": 1473,
+              "group": 40
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1473,
+              "end": 1491,
+              "group": 40
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1473,
+              "end": 1474,
+              "group": 41
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1474,
+              "end": 1490,
+              "group": 41
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1474,
+              "end": 1504,
+              "group": 41
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1504,
+              "end": 1522,
+              "group": 41
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1504,
+              "end": 1505,
+              "group": 42
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1505,
+              "end": 1521,
+              "group": 42
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1505,
+              "end": 1535,
+              "group": 42
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1535,
+              "end": 1553,
+              "group": 42
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1535,
+              "end": 1536,
+              "group": 43
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1536,
+              "end": 1552,
+              "group": 43
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1536,
+              "end": 1566,
+              "group": 43
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1566,
+              "end": 1584,
+              "group": 43
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1566,
+              "end": 1567,
+              "group": 44
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1567,
+              "end": 1583,
+              "group": 44
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1567,
+              "end": 1597,
+              "group": 44
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1597,
+              "end": 1615,
+              "group": 44
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1597,
+              "end": 1598,
+              "group": 45
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1598,
+              "end": 1614,
+              "group": 45
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1598,
+              "end": 1628,
+              "group": 45
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1628,
+              "end": 1646,
+              "group": 45
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1628,
+              "end": 1629,
+              "group": 46
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1629,
+              "end": 1645,
+              "group": 46
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1629,
+              "end": 1659,
+              "group": 46
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1659,
+              "end": 1677,
+              "group": 46
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1659,
+              "end": 1660,
+              "group": 47
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1660,
+              "end": 1676,
+              "group": 47
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1660,
+              "end": 1690,
+              "group": 47
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1690,
+              "end": 1708,
+              "group": 47
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1690,
+              "end": 1691,
+              "group": 48
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1691,
+              "end": 1707,
+              "group": 48
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1691,
+              "end": 1721,
+              "group": 48
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1721,
+              "end": 1739,
+              "group": 48
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1721,
+              "end": 1722,
+              "group": 49
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1722,
+              "end": 1738,
+              "group": 49
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1722,
+              "end": 1752,
+              "group": 49
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1752,
+              "end": 1770,
+              "group": 49
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1752,
+              "end": 1753,
+              "group": 50
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1753,
+              "end": 1769,
+              "group": 50
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1753,
+              "end": 1783,
+              "group": 50
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1783,
+              "end": 1801,
+              "group": 50
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1783,
+              "end": 1784,
+              "group": 51
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1784,
+              "end": 1800,
+              "group": 51
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1784,
+              "end": 1814,
+              "group": 51
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1814,
+              "end": 1832,
+              "group": 51
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1814,
+              "end": 1815,
+              "group": 52
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1815,
+              "end": 1831,
+              "group": 52
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1815,
+              "end": 1845,
+              "group": 52
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1845,
+              "end": 1863,
+              "group": 52
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1845,
+              "end": 1846,
+              "group": 53
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1846,
+              "end": 1862,
+              "group": 53
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1846,
+              "end": 1876,
+              "group": 53
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1876,
+              "end": 1894,
+              "group": 53
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1876,
+              "end": 1877,
+              "group": 54
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1877,
+              "end": 1893,
+              "group": 54
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1877,
+              "end": 1907,
+              "group": 54
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1907,
+              "end": 1925,
+              "group": 54
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1907,
+              "end": 1908,
+              "group": 55
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1908,
+              "end": 1924,
+              "group": 55
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1908,
+              "end": 1938,
+              "group": 55
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1938,
+              "end": 1956,
+              "group": 55
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1938,
+              "end": 1939,
+              "group": 56
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1939,
+              "end": 1955,
+              "group": 56
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1939,
+              "end": 1969,
+              "group": 56
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 1969,
+              "end": 1987,
+              "group": 56
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 1969,
+              "end": 1970,
+              "group": 57
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 1970,
+              "end": 1986,
+              "group": 57
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 1970,
+              "end": 2000,
+              "group": 57
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2000,
+              "end": 2018,
+              "group": 57
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2000,
+              "end": 2001,
+              "group": 58
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2001,
+              "end": 2017,
+              "group": 58
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2001,
+              "end": 2031,
+              "group": 58
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2031,
+              "end": 2049,
+              "group": 58
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2031,
+              "end": 2032,
+              "group": 59
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2032,
+              "end": 2048,
+              "group": 59
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2032,
+              "end": 2062,
+              "group": 59
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2062,
+              "end": 2080,
+              "group": 59
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2062,
+              "end": 2063,
+              "group": 60
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2063,
+              "end": 2079,
+              "group": 60
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2063,
+              "end": 2093,
+              "group": 60
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2093,
+              "end": 2111,
+              "group": 60
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2093,
+              "end": 2094,
+              "group": 61
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2094,
+              "end": 2110,
+              "group": 61
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2094,
+              "end": 2124,
+              "group": 61
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2124,
+              "end": 2142,
+              "group": 61
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2124,
+              "end": 2125,
+              "group": 62
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2125,
+              "end": 2141,
+              "group": 62
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2125,
+              "end": 2155,
+              "group": 62
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2155,
+              "end": 2173,
+              "group": 62
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2155,
+              "end": 2156,
+              "group": 63
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2156,
+              "end": 2172,
+              "group": 63
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2156,
+              "end": 2186,
+              "group": 63
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2186,
+              "end": 2204,
+              "group": 63
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2186,
+              "end": 2187,
+              "group": 64
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2187,
+              "end": 2203,
+              "group": 64
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2187,
+              "end": 2217,
+              "group": 64
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2217,
+              "end": 2235,
+              "group": 64
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2217,
+              "end": 2218,
+              "group": 65
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2218,
+              "end": 2234,
+              "group": 65
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2218,
+              "end": 2248,
+              "group": 65
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2248,
+              "end": 2266,
+              "group": 65
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2248,
+              "end": 2249,
+              "group": 66
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2249,
+              "end": 2265,
+              "group": 66
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2249,
+              "end": 2279,
+              "group": 66
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2279,
+              "end": 2297,
+              "group": 66
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2279,
+              "end": 2280,
+              "group": 67
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2280,
+              "end": 2296,
+              "group": 67
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2280,
+              "end": 2310,
+              "group": 67
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2310,
+              "end": 2328,
+              "group": 67
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2310,
+              "end": 2311,
+              "group": 68
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2311,
+              "end": 2327,
+              "group": 68
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2311,
+              "end": 2341,
+              "group": 68
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2341,
+              "end": 2359,
+              "group": 68
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2341,
+              "end": 2342,
+              "group": 69
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2342,
+              "end": 2358,
+              "group": 69
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2342,
+              "end": 2372,
+              "group": 69
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2372,
+              "end": 2390,
+              "group": 69
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2372,
+              "end": 2373,
+              "group": 70
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2373,
+              "end": 2389,
+              "group": 70
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2373,
+              "end": 2403,
+              "group": 70
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2403,
+              "end": 2421,
+              "group": 70
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2403,
+              "end": 2404,
+              "group": 71
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2404,
+              "end": 2420,
+              "group": 71
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2404,
+              "end": 2434,
+              "group": 71
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2434,
+              "end": 2452,
+              "group": 71
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2434,
+              "end": 2435,
+              "group": 72
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2435,
+              "end": 2451,
+              "group": 72
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2435,
+              "end": 2465,
+              "group": 72
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2465,
+              "end": 2483,
+              "group": 72
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2465,
+              "end": 2466,
+              "group": 73
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2466,
+              "end": 2482,
+              "group": 73
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2466,
+              "end": 2496,
+              "group": 73
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2496,
+              "end": 2514,
+              "group": 73
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2496,
+              "end": 2497,
+              "group": 74
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2497,
+              "end": 2513,
+              "group": 74
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2497,
+              "end": 2527,
+              "group": 74
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2527,
+              "end": 2545,
+              "group": 74
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2527,
+              "end": 2528,
+              "group": 75
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2528,
+              "end": 2544,
+              "group": 75
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2528,
+              "end": 2558,
+              "group": 75
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2558,
+              "end": 2576,
+              "group": 75
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2558,
+              "end": 2559,
+              "group": 76
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2559,
+              "end": 2575,
+              "group": 76
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2559,
+              "end": 2589,
+              "group": 76
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2589,
+              "end": 2607,
+              "group": 76
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2589,
+              "end": 2590,
+              "group": 77
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2590,
+              "end": 2606,
+              "group": 77
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2590,
+              "end": 2620,
+              "group": 77
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2620,
+              "end": 2638,
+              "group": 77
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2620,
+              "end": 2621,
+              "group": 78
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2621,
+              "end": 2637,
+              "group": 78
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2621,
+              "end": 2651,
+              "group": 78
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2651,
+              "end": 2669,
+              "group": 78
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2651,
+              "end": 2652,
+              "group": 79
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2652,
+              "end": 2668,
+              "group": 79
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2652,
+              "end": 2682,
+              "group": 79
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2682,
+              "end": 2700,
+              "group": 79
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2682,
+              "end": 2683,
+              "group": 80
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2683,
+              "end": 2699,
+              "group": 80
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2683,
+              "end": 2713,
+              "group": 80
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2713,
+              "end": 2731,
+              "group": 80
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2713,
+              "end": 2714,
+              "group": 81
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2714,
+              "end": 2730,
+              "group": 81
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2714,
+              "end": 2744,
+              "group": 81
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2744,
+              "end": 2762,
+              "group": 81
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2744,
+              "end": 2745,
+              "group": 82
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2745,
+              "end": 2761,
+              "group": 82
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2745,
+              "end": 2775,
+              "group": 82
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2775,
+              "end": 2793,
+              "group": 82
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2775,
+              "end": 2776,
+              "group": 83
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2776,
+              "end": 2792,
+              "group": 83
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2776,
+              "end": 2806,
+              "group": 83
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2806,
+              "end": 2824,
+              "group": 83
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2806,
+              "end": 2807,
+              "group": 84
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2807,
+              "end": 2823,
+              "group": 84
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2807,
+              "end": 2837,
+              "group": 84
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2837,
+              "end": 2855,
+              "group": 84
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2837,
+              "end": 2838,
+              "group": 85
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2838,
+              "end": 2854,
+              "group": 85
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2838,
+              "end": 2868,
+              "group": 85
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2868,
+              "end": 2886,
+              "group": 85
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2868,
+              "end": 2869,
+              "group": 86
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2869,
+              "end": 2885,
+              "group": 86
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2869,
+              "end": 2899,
+              "group": 86
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2899,
+              "end": 2917,
+              "group": 86
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2899,
+              "end": 2900,
+              "group": 87
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2900,
+              "end": 2916,
+              "group": 87
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2900,
+              "end": 2930,
+              "group": 87
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2930,
+              "end": 2948,
+              "group": 87
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2930,
+              "end": 2931,
+              "group": 88
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2931,
+              "end": 2947,
+              "group": 88
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2931,
+              "end": 2961,
+              "group": 88
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2961,
+              "end": 2979,
+              "group": 88
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2961,
+              "end": 2962,
+              "group": 89
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2962,
+              "end": 2978,
+              "group": 89
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2962,
+              "end": 2992,
+              "group": 89
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 2992,
+              "end": 3010,
+              "group": 89
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 2992,
+              "end": 2993,
+              "group": 90
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 2993,
+              "end": 3009,
+              "group": 90
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 2993,
+              "end": 3023,
+              "group": 90
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3023,
+              "end": 3041,
+              "group": 90
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3023,
+              "end": 3024,
+              "group": 91
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3024,
+              "end": 3040,
+              "group": 91
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3024,
+              "end": 3054,
+              "group": 91
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3054,
+              "end": 3072,
+              "group": 91
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3054,
+              "end": 3055,
+              "group": 92
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3055,
+              "end": 3071,
+              "group": 92
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3055,
+              "end": 3085,
+              "group": 92
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3085,
+              "end": 3103,
+              "group": 92
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3085,
+              "end": 3086,
+              "group": 93
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3086,
+              "end": 3102,
+              "group": 93
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3086,
+              "end": 3116,
+              "group": 93
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3116,
+              "end": 3134,
+              "group": 93
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3116,
+              "end": 3117,
+              "group": 94
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3117,
+              "end": 3133,
+              "group": 94
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3117,
+              "end": 3147,
+              "group": 94
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3147,
+              "end": 3165,
+              "group": 94
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3147,
+              "end": 3148,
+              "group": 95
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3148,
+              "end": 3164,
+              "group": 95
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3148,
+              "end": 3178,
+              "group": 95
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3178,
+              "end": 3196,
+              "group": 95
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3178,
+              "end": 3179,
+              "group": 96
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3179,
+              "end": 3195,
+              "group": 96
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3179,
+              "end": 3209,
+              "group": 96
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3209,
+              "end": 3227,
+              "group": 96
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3209,
+              "end": 3210,
+              "group": 97
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3210,
+              "end": 3226,
+              "group": 97
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3210,
+              "end": 3240,
+              "group": 97
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3240,
+              "end": 3258,
+              "group": 97
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3240,
+              "end": 3241,
+              "group": 98
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3241,
+              "end": 3257,
+              "group": 98
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3241,
+              "end": 3271,
+              "group": 98
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3271,
+              "end": 3289,
+              "group": 98
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 3271,
+              "end": 3272,
+              "group": 99
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 3272,
+              "end": 3288,
+              "group": 99
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 3272,
+              "end": 3302,
+              "group": 99
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 3302,
+              "end": 3320,
+              "group": 99
+            },
+            {
+              "kind": "writeback",
+              "resource": "bus",
+              "start": 3320,
+              "end": 3440,
+              "group": -1
+            }
+          ]
+        },
+        "fc2": {
+          "shape": [
+            1,
+            120,
+            84
+          ],
+          "baseline": {
+            "cycles": 942,
+            "instret": 62,
+            "mem_rd_bytes": 3060,
+            "mem_wr_bytes": 384,
+            "mem_rd_ops": 768,
+            "mem_wr_ops": 96,
+            "by_class": {
+              "alu": 40,
+              "gemm_set": 1,
+              "mul": 1,
+              "gemm_cal": 6,
+              "gemm_wb": 6,
+              "branch": 7,
+              "system": 1
+            }
+          },
+          "simulated": {
+            "cycles": 834,
+            "instret": 4,
+            "mem_rd_bytes": 2590,
+            "mem_wr_bytes": 336,
+            "mem_rd_ops": 670,
+            "mem_wr_ops": 84,
+            "by_class": {
+              "alu": 2,
+              "lut_run": 1,
+              "system": 1
+            }
+          },
+          "device": {
+            "profile": {
+              "bits": 2,
+              "group": 4,
+              "ports": 16,
+              "builders": 1
+            },
+            "K": 120,
+            "N": 84,
+            "core_cycles": 820,
+            "descriptor_launch_cycles": 11,
+            "instruction_cycles": 831,
+            "table_bytes": 32,
+            "accumulator_bytes": 336,
+            "activation_buffer_bytes": 1,
+            "weight_buffer_bytes": 168,
+            "local_state_bytes": 537,
+            "useful_products": 10080,
+            "lookups": 5040,
+            "subset_additions": 330,
+            "service_cycles": {
+              "control": 62,
+              "activation_load": 30,
+              "build": 480,
+              "weight_load": 630,
+              "lookup_accumulate": 420,
+              "writeback": 84
+            },
+            "scope": "blocking instruction, internal task-scheduled pipeline; not RTL"
+          },
+          "analyzed_core_cycles": 820,
+          "sample_events": [
+            {
+              "kind": "control",
+              "resource": "control",
+              "start": 0,
+              "end": 62,
+              "group": -1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 62,
+              "end": 63,
+              "group": 0
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 63,
+              "end": 79,
+              "group": 0
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 63,
+              "end": 84,
+              "group": 0
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 84,
+              "end": 98,
+              "group": 0
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 84,
+              "end": 85,
+              "group": 1
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 85,
+              "end": 101,
+              "group": 1
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 85,
+              "end": 106,
+              "group": 1
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 106,
+              "end": 120,
+              "group": 1
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 106,
+              "end": 107,
+              "group": 2
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 107,
+              "end": 123,
+              "group": 2
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 107,
+              "end": 128,
+              "group": 2
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 128,
+              "end": 142,
+              "group": 2
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 128,
+              "end": 129,
+              "group": 3
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 129,
+              "end": 145,
+              "group": 3
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 129,
+              "end": 150,
+              "group": 3
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 150,
+              "end": 164,
+              "group": 3
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 150,
+              "end": 151,
+              "group": 4
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 151,
+              "end": 167,
+              "group": 4
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 151,
+              "end": 172,
+              "group": 4
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 172,
+              "end": 186,
+              "group": 4
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 172,
+              "end": 173,
+              "group": 5
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 173,
+              "end": 189,
+              "group": 5
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 173,
+              "end": 194,
+              "group": 5
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 194,
+              "end": 208,
+              "group": 5
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 194,
+              "end": 195,
+              "group": 6
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 195,
+              "end": 211,
+              "group": 6
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 195,
+              "end": 216,
+              "group": 6
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 216,
+              "end": 230,
+              "group": 6
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 216,
+              "end": 217,
+              "group": 7
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 217,
+              "end": 233,
+              "group": 7
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 217,
+              "end": 238,
+              "group": 7
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 238,
+              "end": 252,
+              "group": 7
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 238,
+              "end": 239,
+              "group": 8
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 239,
+              "end": 255,
+              "group": 8
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 239,
+              "end": 260,
+              "group": 8
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 260,
+              "end": 274,
+              "group": 8
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 260,
+              "end": 261,
+              "group": 9
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 261,
+              "end": 277,
+              "group": 9
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 261,
+              "end": 282,
+              "group": 9
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 282,
+              "end": 296,
+              "group": 9
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 282,
+              "end": 283,
+              "group": 10
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 283,
+              "end": 299,
+              "group": 10
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 283,
+              "end": 304,
+              "group": 10
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 304,
+              "end": 318,
+              "group": 10
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 304,
+              "end": 305,
+              "group": 11
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 305,
+              "end": 321,
+              "group": 11
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 305,
+              "end": 326,
+              "group": 11
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 326,
+              "end": 340,
+              "group": 11
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 326,
+              "end": 327,
+              "group": 12
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 327,
+              "end": 343,
+              "group": 12
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 327,
+              "end": 348,
+              "group": 12
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 348,
+              "end": 362,
+              "group": 12
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 348,
+              "end": 349,
+              "group": 13
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 349,
+              "end": 365,
+              "group": 13
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 349,
+              "end": 370,
+              "group": 13
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 370,
+              "end": 384,
+              "group": 13
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 370,
+              "end": 371,
+              "group": 14
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 371,
+              "end": 387,
+              "group": 14
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 371,
+              "end": 392,
+              "group": 14
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 392,
+              "end": 406,
+              "group": 14
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 392,
+              "end": 393,
+              "group": 15
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 393,
+              "end": 409,
+              "group": 15
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 393,
+              "end": 414,
+              "group": 15
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 414,
+              "end": 428,
+              "group": 15
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 414,
+              "end": 415,
+              "group": 16
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 415,
+              "end": 431,
+              "group": 16
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 415,
+              "end": 436,
+              "group": 16
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 436,
+              "end": 450,
+              "group": 16
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 436,
+              "end": 437,
+              "group": 17
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 437,
+              "end": 453,
+              "group": 17
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 437,
+              "end": 458,
+              "group": 17
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 458,
+              "end": 472,
+              "group": 17
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 458,
+              "end": 459,
+              "group": 18
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 459,
+              "end": 475,
+              "group": 18
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 459,
+              "end": 480,
+              "group": 18
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 480,
+              "end": 494,
+              "group": 18
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 480,
+              "end": 481,
+              "group": 19
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 481,
+              "end": 497,
+              "group": 19
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 481,
+              "end": 502,
+              "group": 19
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 502,
+              "end": 516,
+              "group": 19
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 502,
+              "end": 503,
+              "group": 20
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 503,
+              "end": 519,
+              "group": 20
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 503,
+              "end": 524,
+              "group": 20
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 524,
+              "end": 538,
+              "group": 20
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 524,
+              "end": 525,
+              "group": 21
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 525,
+              "end": 541,
+              "group": 21
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 525,
+              "end": 546,
+              "group": 21
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 546,
+              "end": 560,
+              "group": 21
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 546,
+              "end": 547,
+              "group": 22
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 547,
+              "end": 563,
+              "group": 22
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 547,
+              "end": 568,
+              "group": 22
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 568,
+              "end": 582,
+              "group": 22
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 568,
+              "end": 569,
+              "group": 23
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 569,
+              "end": 585,
+              "group": 23
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 569,
+              "end": 590,
+              "group": 23
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 590,
+              "end": 604,
+              "group": 23
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 590,
+              "end": 591,
+              "group": 24
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 591,
+              "end": 607,
+              "group": 24
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 591,
+              "end": 612,
+              "group": 24
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 612,
+              "end": 626,
+              "group": 24
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 612,
+              "end": 613,
+              "group": 25
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 613,
+              "end": 629,
+              "group": 25
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 613,
+              "end": 634,
+              "group": 25
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 634,
+              "end": 648,
+              "group": 25
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 634,
+              "end": 635,
+              "group": 26
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 635,
+              "end": 651,
+              "group": 26
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 635,
+              "end": 656,
+              "group": 26
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 656,
+              "end": 670,
+              "group": 26
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 656,
+              "end": 657,
+              "group": 27
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 657,
+              "end": 673,
+              "group": 27
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 657,
+              "end": 678,
+              "group": 27
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 678,
+              "end": 692,
+              "group": 27
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 678,
+              "end": 679,
+              "group": 28
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 679,
+              "end": 695,
+              "group": 28
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 679,
+              "end": 700,
+              "group": 28
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 700,
+              "end": 714,
+              "group": 28
+            },
+            {
+              "kind": "activation_load",
+              "resource": "bus",
+              "start": 700,
+              "end": 701,
+              "group": 29
+            },
+            {
+              "kind": "build",
+              "resource": "builder",
+              "start": 701,
+              "end": 717,
+              "group": 29
+            },
+            {
+              "kind": "weight_load",
+              "resource": "bus",
+              "start": 701,
+              "end": 722,
+              "group": 29
+            },
+            {
+              "kind": "lookup_accumulate",
+              "resource": "execute",
+              "start": 722,
+              "end": 736,
+              "group": 29
+            },
+            {
+              "kind": "writeback",
+              "resource": "bus",
+              "start": 736,
+              "end": 820,
+              "group": -1
+            }
+          ]
+        }
+      },
+      "layer_cycle_values": {
+        "fc1": [
+          3454
+        ],
+        "fc2": [
+          834
+        ]
+      },
+      "e2e": [
+        {
+          "image": 3,
+          "label": 0,
+          "prediction": 0,
+          "exact_logits": true
+        },
+        {
+          "image": 2,
+          "label": 1,
+          "prediction": 1,
+          "exact_logits": true
+        },
+        {
+          "image": 1,
+          "label": 2,
+          "prediction": 2,
+          "exact_logits": true
+        },
+        {
+          "image": 18,
+          "label": 3,
+          "prediction": 3,
+          "exact_logits": true
+        },
+        {
+          "image": 4,
+          "label": 4,
+          "prediction": 4,
+          "exact_logits": true
+        },
+        {
+          "image": 8,
+          "label": 5,
+          "prediction": 5,
+          "exact_logits": true
+        },
+        {
+          "image": 11,
+          "label": 6,
+          "prediction": 6,
+          "exact_logits": true
+        },
+        {
+          "image": 0,
+          "label": 7,
+          "prediction": 7,
+          "exact_logits": true
+        },
+        {
+          "image": 61,
+          "label": 8,
+          "prediction": 8,
+          "exact_logits": true
+        },
+        {
+          "image": 7,
+          "label": 9,
+          "prediction": 9,
+          "exact_logits": true
+        }
+      ],
+      "baseline_matmul_cycles": 53866,
+      "lut_matmul_cycles": 53588,
+      "cycle_reduction": 0.005160954962313835,
+      "elapsed_seconds": 189.05529589997604
+    }
+  },
+  "elapsed_seconds": 401.2103798999451
+}

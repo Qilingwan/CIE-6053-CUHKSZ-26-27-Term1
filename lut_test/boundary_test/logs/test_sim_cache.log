@@ -1,0 +1,11 @@
+E:\Projects\codex\6053_project\boundary_test\reference\tests\..\run_sim.py:29: ResourceWarning: unclosed file <_io.BufferedReader name='E:\\Projects\\codex\\6053_project\\boundary_test\\.cache\\tmp\\tmp8019u19e\\int_qat_int4.pkl'>
+  return m, pickle.load(open(f, 'rb'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+E:\Projects\codex\6053_project\boundary_test\reference\tests\..\run_sim.py:61: ResourceWarning: unclosed file <_io.TextIOWrapper name='E:\\Projects\\codex\\6053_project\\boundary_test\\.cache\\tmp\\tmp8019u19e\\sim.json' mode='r' encoding='cp936'>
+  R = json.load(open(path)) if os.path.exists(path) else {}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 1 test in 3.044s
+
+OK

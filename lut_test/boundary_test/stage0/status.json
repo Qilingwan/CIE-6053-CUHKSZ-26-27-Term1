@@ -1,0 +1,11 @@
+{
+  "passed": true,
+  "historical_cycles_reproduced": true,
+  "full_validation_reused": true,
+  "fresh_images": 1,
+  "elapsed_seconds": 1.4367725001648068,
+  "external_integrity": {
+    "files": 240,
+    "outside_directory_unchanged": true
+  }
+}

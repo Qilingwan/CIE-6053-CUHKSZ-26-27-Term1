@@ -1,0 +1,15 @@
+test_bad_descriptors_and_no_output_write (__main__.LUTInstructionTests.test_bad_descriptors_and_no_output_write) ... ok
+test_encoding (__main__.LUTInstructionTests.test_encoding) ... ok
+test_exhaustive_int2_tuples (__main__.LUTInstructionTests.test_exhaustive_int2_tuples) ... ok
+test_gemm_before_and_after_lut_same_cpu (__main__.LUTInstructionTests.test_gemm_before_and_after_lut_same_cpu) ... ok
+test_hand_computed_single_group (__main__.LUTInstructionTests.test_hand_computed_single_group) ... ok
+test_instruction_fields_and_descriptor_alignment (__main__.LUTInstructionTests.test_instruction_fields_and_descriptor_alignment) ... ok
+test_pipeline_resource_dependencies (__main__.LUTInstructionTests.test_pipeline_resource_dependencies) ... ok
+test_random_shapes_profiles_and_buses (__main__.LUTInstructionTests.test_random_shapes_profiles_and_buses) ... ok
+test_repeated_launches_and_gemm_state (__main__.LUTInstructionTests.test_repeated_launches_and_gemm_state) ... ok
+test_wrap_primitive (__main__.LUTInstructionTests.test_wrap_primitive) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.351s
+
+OK

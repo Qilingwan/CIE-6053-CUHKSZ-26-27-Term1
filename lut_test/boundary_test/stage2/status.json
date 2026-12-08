@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "records": 1888,
+  "scenarios": 26,
+  "numeric_comparisons": 1632,
+  "infeasible": 256,
+  "shape_records": 210,
+  "shape_numeric_passes": 192,
+  "fresh_e2e": 84,
+  "kernel_cache_entries": 1046,
+  "kernel_cache_hits": 7174,
+  "cache_scope": "Same trace input, fixed runtime version and DMA effective phase; completed exact kernel result reused across device variants",
+  "retuned": false,
+  "full_10000_new_model": "not_run: targeted timing regression only in stages0-2",
+  "rtl_simulation": "not_run",
+  "synthesis": "not_requested",
+  "elapsed_seconds": 63.06962490011938,
+  "external_integrity": {
+    "files": 240,
+    "outside_directory_unchanged": true
+  },
+  "runner_sha256": "8c992c3864c29e30322aa84302098b60ad2ce627e6dd4c6172da3df1340a4a6f",
+  "shape_schema_postprocessing": "Added explicit null/status/provenance fields only; numeric/timing results unchanged"
+}

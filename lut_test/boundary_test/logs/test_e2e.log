@@ -1,0 +1,4 @@
+int8 ok
+int4 ok
+int2 ok
+111 simulator inferences match the integer reference exactly

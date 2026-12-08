@@ -1,0 +1,56 @@
+{
+ "schema_version": 1,
+ "metadata": {
+  "source_signature": "5d9a984fa28cfa26018ed30846b81125829ebd3508ad2e1877cc8ec94498c40e",
+  "runner_sha256": "0bcc94a042b581c717d6673ed6fb441162fab01d997bdc32904a956fa6ef9dfb",
+  "models": {
+   "int8": {
+    "method": "qat",
+    "sha256": "91715ecbe0c769fb1096386a279bfecb18006d622cd7f4d54d7fbef5c9704785"
+   },
+   "int4": {
+    "method": "qat",
+    "sha256": "45da31c81066fe20b35c74f4ca5def22660d9e39914c23cd46a141a1ac0e13a4"
+   },
+   "int2": {
+    "method": "qat",
+    "sha256": "fa669d6e66da93b77d0c44383a3d846ea632e802c23b7490095a2a37960f5316"
+   }
+  },
+  "dataset_sha256": {
+   "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+   "t10k-labels-idx1-ubyte.gz": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+  },
+  "image": 0,
+  "buses": [
+   4,
+   8,
+   16
+  ],
+  "modes": [
+   "gemm_blk",
+   "gemm_hybrid"
+  ]
+ },
+ "results": {
+  "int8/bus4": 94661,
+  "int8/gemm_hybrid/bus4": 94661,
+  "int8/bus8": 51113,
+  "int8/gemm_hybrid/bus8": 51113,
+  "int8/bus16": 48537,
+  "int8/gemm_hybrid/bus16": 48537,
+  "int4/bus4": 65141,
+  "int4/gemm_hybrid/bus4": 58029,
+  "int4/bus8": 51113,
+  "int4/gemm_hybrid/bus8": 40135,
+  "int4/bus16": 48537,
+  "int4/gemm_hybrid/bus16": 37459,
+  "int2/bus4": 65141,
+  "int2/gemm_hybrid/bus4": 53866,
+  "int2/bus8": 51113,
+  "int2/gemm_hybrid/bus8": 39886,
+  "int2/bus16": 48537,
+  "int2/gemm_hybrid/bus16": 37458
+ },
+ "values_sha256": "b9d4e65652ef7abf8b39ceb9905603031ab11d4193c4066f1974bbe7be2eeabc"
+}

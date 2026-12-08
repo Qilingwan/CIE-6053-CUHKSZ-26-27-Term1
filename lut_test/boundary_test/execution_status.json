@@ -1,0 +1,20 @@
+{
+  "stages": {
+    "0": "passed",
+    "1": "passed",
+    "2": "passed",
+    "3": "not_executed",
+    "4": "not_executed",
+    "5": "not_requested"
+  },
+  "power": "unverified",
+  "rtl_tools_installed": false,
+  "new_training": false,
+  "original_results_overwritten": false,
+  "legacy_full_validation": "hash_valid_reused",
+  "new_finite_model_full_validation": "not_run",
+  "external_integrity": {
+    "files": 240,
+    "outside_directory_unchanged": true
+  }
+}

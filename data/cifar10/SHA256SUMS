@@ -1,0 +1,18 @@
+# CIFAR-10 binary version (https://www.cs.toronto.edu/~kriz/cifar.html).
+# Source archive cifar-10-binary.tar.gz, MD5 c32a1d4ab5d03f1284b67883e8d87530 (as published).
+# The six .bin files were gzip-compressed individually (gzip -9 -n) to stay under GitHub's file size limit.
+# SHA-256 of the files in this folder:
+6fcee3c4b6ea120cf82b263e2e9fe932e7edf7daf530e8b8ed62c178f70910c6  data_batch_1.bin.gz
+fdda9af5bfc1ff90c0018a3c997cc37619077ae8e4e7f1238323a8259607add2  data_batch_2.bin.gz
+6cfabbc0ca93a74e247cf16f68544c0b2162576f7e2aa8d8e5d73778cbdfe628  data_batch_3.bin.gz
+361042113c9a826b76ab9f91d499ae3102fd43ece9af030844a33b4d801c2743  data_batch_4.bin.gz
+4c618c86d699c20baa688bcbc1ca629a1c2e9bbe7647d66c2e6869b025174b12  data_batch_5.bin.gz
+769dbbdb7f3fb0f1a165fdea73dde4ffa43f7218019984b6fd41eb85430846ac  test_batch.bin.gz
+558e74b5e208382e186da55784b4bac2cd52e558448e1b5800990fdb28ed8033  batches.meta.txt
+# SHA-256 of the original uncompressed .bin files:
+cee916563c9f80d84e3cc88e17fdc0941787f1244f00a67874d45b261883ada5  data_batch_1.bin
+a591ca11fa1708a91ee40f54b3da4784ccd871ecf2137de63f51ada8b3fa57ed  data_batch_2.bin
+bbe8596564c0f86427f876058170b84dac6670ddf06d79402899d93ceea26f67  data_batch_3.bin
+014e562d6e23c72197cc727519169a60359f5eccd8945ad5a09d710285ff4e48  data_batch_4.bin
+755304fc0b379caeae8c14f0dac912fbc7d6cd469eb67a1029a08a39453a9add  data_batch_5.bin
+8e2eb146ae340b09e24670f29cabc6326dba54da8789dab6768acf480273f65b  test_batch.bin
